@@ -31,8 +31,12 @@ jobs:
           name: HyperGestureFixed-debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - name: Run tests, lint, and release build
-        run: gradle --no-daemon lint test assembleRelease
+      - name: Run unit tests
+        run: gradle --no-daemon test --stacktrace
+      - name: Run lint
+        run: gradle --no-daemon lint --stacktrace
+      - name: Build release APK
+        run: gradle --no-daemon assembleRelease --stacktrace
       - name: Prepare release APK for updater
         run: cp app/build/outputs/apk/release/app-release.apk hypergesture.apk
       - name: Upload release APK
