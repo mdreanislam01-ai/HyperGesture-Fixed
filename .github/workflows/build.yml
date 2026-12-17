@@ -23,18 +23,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.9.3'
-      - name: Test, lint, and build APKs
-        run: gradle --no-daemon lint test assembleDebug assembleRelease
-      - name: Prepare debug APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk HyperGestureFixed-debug.apk
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HyperGestureFixed-debug-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Run tests, lint, and release build
+        run: gradle --no-daemon lint test assembleRelease
       - name: Prepare release APK for updater
         run: cp app/build/outputs/apk/release/app-release.apk hypergesture.apk
-      - uses: actions/upload-artifact@v4
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
         with:
-          name: HyperGestureFixed-APK
-          path: |
-            HyperGestureFixed-debug.apk
-            hypergesture.apk
+          name: HyperGestureFixed-release-APK
+          path: hypergesture.apk
+          if-no-files-found: error
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
