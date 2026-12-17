@@ -1,14 +1,22 @@
 # HyperGesture Fixed
 
-HyperOS-এ থার্ড-পার্টি লঞ্চারেও জেসচার নেভিগেশন — অরিজিনাল কোড।
-পাশ থেকে টানলে Back, নিচ থেকে টানলে Home, টেনে ধরে রাখলে Recent।
-AccessibilityService overlay দিয়ে কাজ করে, রুট লাগে না।
-বিল্ড: GitHub Actions (push করলেই APK artifact + release)।
+A lightweight Android edge-gesture navigation helper for HyperOS and other Android devices. Use your preferred launcher without root access.
 
-## Features
-- Edge gestures: side swipe = Back, bottom swipe = Home, swipe+hold = Recents
-- Bangla / English UI toggle
-- Header with logo, three-dot menu (language, settings, about, version)
-- No root needed; works with any third-party launcher on HyperOS
+## Gestures
+- Swipe inward from either screen edge — Back
+- Swipe upward from anywhere along the bottom edge — Home
+- Touch and hold the bottom edge — Recents
 
-APK: GitHub Actions builds on every push (artifact + release on main).
+## Setup
+1. Install the APK and open **HyperGesture Fixed**.
+2. Open **Accessibility service** in the setup screen and enable the service. On Android 13+, if Android warns that the setting is restricted, open App info → ⋮ → **Allow restricted settings** first.
+3. Optionally disable battery optimization and enable HyperOS Autostart to improve reliability after reboot.
+4. Select your preferred Home app. Use Android's navigation settings if you also want to hide the three-button navigation bar.
+
+Gesture overlays use Android's accessibility overlay window type; they do not require the separate “Display over other apps” permission. The accessibility service does not retrieve window content. The app makes no network requests and needs no account or root access.
+
+## Language
+English is selected on first launch. Bengali and English are available in the app, and the selection is saved on the device.
+
+## Build
+GitHub Actions builds the debug APK and uploads it as an artifact on pushes and manual workflow runs. App icon assets are checked into `app/src/main/res/mipmap-*`.

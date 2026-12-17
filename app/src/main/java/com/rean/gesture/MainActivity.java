@@ -3,6 +3,7 @@ package com.rean.gesture;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -13,405 +14,204 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
-import android.content.Context;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/**
- * HyperGesture Fixed — normal polished app UI.
- * Header with logo + title + three-dot menu, Bangla/English toggle
- * (persisted), setup steps and status. Original code.
- */
+/** HyperGesture Fixed setup dashboard. The app never requests screen contents. */
 public class MainActivity extends Activity {
+    private static final int INK = Color.rgb(30, 27, 45);
+    private static final int MUTED = Color.rgb(112, 107, 126);
+    private static final int PURPLE = Color.rgb(107, 63, 220);
+    private static final int BG = Color.rgb(247, 246, 251);
+    private static final int GREEN = Color.rgb(35, 145, 101);
     private SharedPreferences prefs;
-    private boolean bn; // true = Bangla, false = English
-    private TextView statusView;
+    private boolean bn;
+    private TextView serviceStatus, overlayStatus, batteryStatus;
 
-    private static final int PLUM = Color.parseColor("#2e0a3e");
-    private static final int PURPLE = Color.parseColor("#7c2d8e");
-    private static final int ROSE = Color.parseColor("#e2548a");
-    private static final int BG = Color.parseColor("#faf5fc");
-    private static final int CARD = Color.WHITE;
-    private static final int MUTED = Color.parseColor("#6b5b73");
-
-    @Override protected void onCreate(Bundle b) {
-        super.onCreate(b);
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
         prefs = getSharedPreferences("hgf", MODE_PRIVATE);
-        bn = prefs.getBoolean("bn", true);
+        // English is the first-run language. The user's selection is remembered.
+        bn = prefs.getBoolean("bn", false);
+        getWindow().setStatusBarColor(Color.WHITE);
+        getWindow().setNavigationBarColor(BG);
+        if (Build.VERSION.SDK_INT >= 26) getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         buildUi();
     }
 
     @Override protected void onResume() {
         super.onResume();
-        if (statusView != null) statusView.setText(statusText());
+        refreshStatus();
     }
 
-    private String t(String bangla, String english) { return bn ? bangla : english; }
+    private String t(String bnText, String enText) { return bn ? bnText : enText; }
+    private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + .5f); }
 
-    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+    private GradientDrawable shape(int color, int radius) {
+        GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius)); return d;
+    }
 
-    private GradientDrawable rounded(int color, int radiusDp) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(dp(radiusDp));
-        return g;
+    private GradientDrawable gradient(int a, int b, int radius) {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{a,b});
+        d.setCornerRadius(dp(radius)); return d;
+    }
+
+    private TextView label(String value, int size, int color, boolean bold) {
+        TextView v = new TextView(this); v.setText(value); v.setTextSize(size); v.setTextColor(color);
+        if (bold) v.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        return v;
+    }
+
+    private LinearLayout column() {
+        LinearLayout v = new LinearLayout(this); v.setOrientation(LinearLayout.VERTICAL); return v;
+    }
+
+    private LinearLayout card() {
+        LinearLayout v = column(); v.setPadding(dp(18),dp(17),dp(18),dp(17));
+        v.setBackground(shape(Color.WHITE,20)); v.setElevation(dp(2));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,-2); p.bottomMargin=dp(14); v.setLayoutParams(p);
+        return v;
     }
 
     private void buildUi() {
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setBackgroundColor(BG);
+        LinearLayout page = column(); page.setBackgroundColor(BG);
+        page.addView(toolbar());
+        ScrollView scroll = new ScrollView(this); scroll.setFillViewport(false);
+        LinearLayout body = column(); body.setPadding(dp(18),dp(20),dp(18),dp(28));
+        scroll.addView(body); page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
 
-        page.addView(header());
+        LinearLayout hero = column(); hero.setPadding(dp(22),dp(22),dp(22),dp(22));
+        hero.setBackground(gradient(Color.rgb(69,40,151),Color.rgb(143,66,219),24));
+        TextView eyebrow = label(t("জেসচার নেভিগেশন","GESTURE NAVIGATION"),12,Color.rgb(232,220,255),true);
+        eyebrow.setLetterSpacing(.08f); hero.addView(eyebrow);
+        TextView title = label(t("আপনার নেভিগেশন, আপনার নিয়মে","Navigation, your way"),23,Color.WHITE,true);
+        title.setPadding(0,dp(9),0,dp(5)); hero.addView(title);
+        TextView sub = label(t("HyperOS-এ আপনার পছন্দের লঞ্চার ব্যবহার করুন। রুট লাগবে না।","Keep the launcher you love on HyperOS. No root needed."),14,Color.rgb(244,237,255),false);
+        sub.setLineSpacing(dp(3),1f); hero.addView(sub);
+        body.addView(hero);
 
-        ScrollView sv = new ScrollView(this);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(16), dp(18), dp(28));
-        sv.addView(root);
-        page.addView(sv, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        LinearLayout status = card();
+        LinearLayout heading = new LinearLayout(this); heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.addView(label(t("অনুমতির অবস্থা","PERMISSION STATUS"),13,MUTED,true),new LinearLayout.LayoutParams(0,-2,1));
+        TextView refresh=label("↻",22,PURPLE,true); refresh.setGravity(Gravity.CENTER); refresh.setContentDescription(t("রিফ্রেশ","Refresh"));
+        refresh.setPadding(dp(10),0,0,0); refresh.setOnClickListener(v->refreshStatus()); heading.addView(refresh); status.addView(heading);
+        serviceStatus=label("",14,INK,false); overlayStatus=label("",14,INK,false); batteryStatus=label("",14,INK,false);
+        for(TextView row:new TextView[]{serviceStatus,overlayStatus,batteryStatus}) { row.setPadding(0,dp(12),0,0); status.addView(row); }
+        body.addView(status);
 
-        // Status card
-        LinearLayout statusCard = card();
-        TextView statusTitle = text(t("অবস্থা", "Status"), 15, PLUM, true);
-        statusView = text(statusText(), 15, MUTED, false);
-        statusView.setPadding(0, dp(6), 0, 0);
-        statusCard.addView(statusTitle);
-        statusCard.addView(statusView);
-        root.addView(statusCard);
+        LinearLayout how=card(); how.addView(label(t("জেসচার","GESTURES"),13,MUTED,true));
+        addInfoRow(how,"↔",t("পাশ থেকে swipe","Swipe from either side"),t("ফিরে যান — Back","Go back — Back"));
+        addInfoRow(how,"↑",t("নিচ থেকে swipe up","Swipe up from the bottom"),t("হোম স্ক্রিন — Home","Go home — Home"));
+        addInfoRow(how,"⏫",t("নিচে swipe করে ধরে রাখুন","Swipe up and hold"),t("সাম্প্রতিক অ্যাপ — Recents","Recent apps — Recents"));
+        body.addView(how);
 
-        // How it works card
-        LinearLayout howCard = card();
-        howCard.addView(text(t("কীভাবে কাজ করে", "How it works"), 17, PLUM, true));
-        howCard.addView(body(t(
-            "HyperOS-এ থার্ড-পার্টি লঞ্চারেও জেসচার নেভিগেশন।\n\n"
-            + "• বাম/ডান পাশ থেকে টানুন → Back\n"
-            + "• নিচ থেকে উপরে টানুন → Home\n"
-            + "• নিচ থেকে টেনে ধরে রাখুন → Recent apps",
-            "Gesture navigation on HyperOS, even with a third-party launcher.\n\n"
-            + "• Swipe in from the left/right edge → Back\n"
-            + "• Swipe up from the bottom → Home\n"
-            + "• Swipe up and hold → Recent apps")));
-        root.addView(howCard);
+        LinearLayout setup=card(); setup.addView(label(t("দ্রুত সেটআপ","QUICK SETUP"),13,MUTED,true));
+        setup.addView(label(t("প্রতিটি ধাপ খুলে অনুমতি দিন। Android-এর Settings-এ গিয়ে আপনাকে নিজে switch চালু করতে হবে।","Open each step and enable the switch in Android Settings when prompted."),14,INK,false));
+        TextView hint=(TextView)setup.getChildAt(1); hint.setLineSpacing(dp(3),1f); hint.setPadding(0,dp(9),0,dp(6));
+        body.addView(setup);
+        addAction(body,"01",t("Accessibility service","Accessibility service"),t("জেসচার চালু করার মূল অনুমতি","Required to recognize edge swipes"),v->openAccessibility());
+        addAction(body,"02",t("Restricted settings","Restricted settings"),t("Android 13+ এ প্রয়োজন হলে অ্যাপ সেটিংস থেকে অনুমতি দিন","On Android 13+, allow restricted settings from App info if prompted"),v->openAppInfo());
+        addAction(body,"03",t("ব্যাটারি সীমাবদ্ধতা","Battery optimization"),t("ব্যাকগ্রাউন্ডে নির্ভরযোগ্যভাবে চলতে সাহায্য করে","Helps keep gestures available in the background"),v->openBattery());
+        addAction(body,"04",t("ডিফল্ট লঞ্চার","Default launcher"),t("আপনার পছন্দের Home app নির্বাচন করুন","Choose your preferred Home app"),v->openDefaultLauncher());
+        addAction(body,"05",t("নেভিগেশন সেটিংস","Navigation settings"),t("ইচ্ছা হলে ৩-বাটন বার লুকিয়ে দিন","Optionally hide the three-button navigation bar"),v->openNavigation());
+        addAction(body,"06",t("HyperOS Autostart","HyperOS Autostart"),t("ফোন রিস্টার্টের পর চালু রাখতে (যদি পাওয়া যায়)","Keep it running after reboot (if available)"),v->openAutostart());
 
-        // Setup card
-        LinearLayout setupCard = card();
-        setupCard.addView(text(t("সেটআপের ধাপ", "Setup steps"), 17, PLUM, true));
-        setupCard.addView(body(t(
-            "নিচের বাটনগুলো ০ থেকে ৬ পর্যন্ত একে একে চাপুন:\n"
-            + "০) অ্যাপ সেটিংসে ⋮ মেনু থেকে Allow restricted settings দিন\n"
-            + "১) Accessibility-তে HyperGesture Fixed চালু করুন\n"
-            + "২) Overlay অনুমতি দিন\n"
-            + "৩) পছন্দের লঞ্চারটি ডিফল্ট করুন\n"
-            + "৪) নেভিগেশন সেটিংসে Gestures বেছে ৩-বাটন বার লুকান\n"
-            + "৫) Autostart চালু করুন, ৬) ব্যাটারি সাশ্রয় বন্ধ করুন\n\n"
-            + "নোট: ফোন রিস্টার্ট বা লঞ্চার বদলালে HyperOS বাটন বার ফিরিয়ে আনতে পারে — তখন ৪ নম্বর ধাপ আবার করুন।",
-            "Tap the buttons below in order, 0 to 6:\n"
-            + "0) In App settings, ⋮ menu → Allow restricted settings\n"
-            + "1) Turn on HyperGesture Fixed in Accessibility\n"
-            + "2) Allow display over other apps\n"
-            + "3) Set your favourite launcher as default\n"
-            + "4) In navigation settings choose Gestures to hide the 3-button bar\n"
-            + "5) Turn on Autostart, 6) turn off battery saving\n\n"
-            + "Note: after a restart or launcher change HyperOS may bring the button bar back — repeat step 4.")));
-        root.addView(setupCard);
-
-        root.addView(btn(t("০) অ্যাপ সেটিংস — Allow restricted settings দিন", "0) App settings — Allow restricted settings"), false, v -> openAppInfo()));
-        root.addView(btn(t("১) Accessibility চালু করুন", "1) Turn on Accessibility"), true, v -> openAccessibility()));
-        root.addView(btn(t("২) অন্য অ্যাপের উপরে দেখানোর অনুমতি (Overlay)", "2) Display over other apps (Overlay)"), false, v -> openOverlay()));
-        root.addView(btn(t("৩) ডিফল্ট লঞ্চার বেছে নিন", "3) Choose default launcher"), false, v -> openDefaultLauncher()));
-        root.addView(btn(t("৪) নেভিগেশন সেটিংস (বাটন লুকান)", "4) Navigation settings (hide buttons)"), false, v -> openNavigation()));
-        root.addView(btn(t("৫) Autostart চালু করুন (HyperOS)", "5) Turn on Autostart (HyperOS)"), false, v -> openAutostart()));
-        root.addView(btn(t("৬) ব্যাটারি সাশ্রয় বন্ধ করুন", "6) Turn off battery saving for this app"), false, v -> openBattery()));
-
-        // Language toggle row
-        LinearLayout langRow = new LinearLayout(this);
-        langRow.setOrientation(LinearLayout.HORIZONTAL);
-        langRow.setGravity(Gravity.CENTER);
-        langRow.setPadding(0, dp(14), 0, 0);
-        Button bnBtn = langBtn("বাংলা", bn);
-        Button enBtn = langBtn("English", !bn);
-        bnBtn.setOnClickListener(v -> setLang(true));
-        enBtn.setOnClickListener(v -> setLang(false));
-        langRow.addView(bnBtn);
-        langRow.addView(enBtn);
-        root.addView(langRow);
-
-        TextView footer = text("HyperGesture Fixed • " + versionName(), 12, MUTED, false);
-        footer.setGravity(Gravity.CENTER);
-        footer.setPadding(0, dp(18), 0, 0);
-        root.addView(footer);
+        LinearLayout lang=card(); lang.addView(label(t("অ্যাপের ভাষা","APP LANGUAGE"),13,MUTED,true));
+        LinearLayout choices=new LinearLayout(this); choices.setPadding(0,dp(10),0,0);
+        choices.addView(languageButton("English",!bn,false),new LinearLayout.LayoutParams(0,dp(48),1));
+        View gap=new View(this); choices.addView(gap,new LinearLayout.LayoutParams(dp(10),1));
+        choices.addView(languageButton("বাংলা",bn,true),new LinearLayout.LayoutParams(0,dp(48),1)); lang.addView(choices); body.addView(lang);
+        TextView footer=label("HyperGesture Fixed  •  "+versionName(),12,MUTED,false); footer.setGravity(Gravity.CENTER); footer.setPadding(0,dp(6),0,0); body.addView(footer);
 
         setContentView(page);
     }
 
-    /** Header bar: logo, app name + tagline, three-dot menu. */
-    private View header() {
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(16), dp(12), dp(8), dp(12));
-        GradientDrawable bg = new GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT, new int[]{PLUM, PURPLE});
-        bar.setBackground(bg);
-
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.mipmap.ic_launcher);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(48), dp(48));
-        logo.setLayoutParams(lp);
-        bar.addView(logo);
-
-        LinearLayout titles = new LinearLayout(this);
-        titles.setOrientation(LinearLayout.VERTICAL);
-        titles.setPadding(dp(12), 0, 0, 0);
-        TextView title = text("HyperGesture Fixed", 20, Color.WHITE, true);
-        TextView tagline = text(t("HyperOS জেসচার নেভিগেশন", "Gesture navigation for HyperOS"),
-            13, Color.parseColor("#e8d5f2"), false);
-        titles.addView(title);
-        titles.addView(tagline);
-        bar.addView(titles, new LinearLayout.LayoutParams(0,
-            LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView dots = text("⋮", 26, Color.WHITE, true);
-        dots.setGravity(Gravity.CENTER);
-        dots.setPadding(dp(14), dp(6), dp(14), dp(6));
-        dots.setOnClickListener(this::showMenu);
-        bar.addView(dots);
-        return bar;
+    private View toolbar() {
+        LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setPadding(dp(18),dp(13),dp(10),dp(13));
+        bar.setBackgroundColor(Color.WHITE);
+        TextView mark=label("↗",23,Color.WHITE,true); mark.setGravity(Gravity.CENTER); mark.setBackground(gradient(Color.rgb(94,54,203),Color.rgb(170,62,205),15));
+        bar.addView(mark,new LinearLayout.LayoutParams(dp(44),dp(44)));
+        LinearLayout names=column(); names.setPadding(dp(12),0,0,0);
+        names.addView(label("HyperGesture",18,INK,true)); names.addView(label(t("GESTURE NAVIGATION","GESTURE NAVIGATION"),10,MUTED,true));
+        bar.addView(names,new LinearLayout.LayoutParams(0,-2,1));
+        TextView dots=label("⋮",25,INK,true); dots.setGravity(Gravity.CENTER); dots.setContentDescription(t("আরও বিকল্প","More options"));
+        dots.setOnClickListener(this::showMenu); bar.addView(dots,new LinearLayout.LayoutParams(dp(44),dp(48))); return bar;
     }
 
     private void showMenu(View anchor) {
-        PopupMenu menu = new PopupMenu(this, anchor);
-        menu.getMenu().add(0, 1, 0, bn ? "ভাষা: English" : "Language: বাংলা");
-        menu.getMenu().add(0, 2, 1, t("সেটিংস", "Settings"));
-        menu.getMenu().add(0, 3, 2, t("সম্পর্কে", "About"));
-        menu.getMenu().add(0, 4, 3, t("সংস্করণ", "Version") + " " + versionName());
-        menu.setOnMenuItemClickListener(item -> {
-            switch (item.getItemId()) {
-                case 1: setLang(!bn); return true;
-                case 2: openAppInfo(); return true;
-                case 3: showAbout(); return true;
-                case 4:
-                    Toast.makeText(this, "HyperGesture Fixed " + versionName(),
-                        Toast.LENGTH_SHORT).show();
-                    return true;
-                default: return false;
-            }
-        });
-        menu.show();
+        PopupMenu menu=new PopupMenu(this,anchor);
+        menu.getMenu().add(0,1,0,t("ভাষা পরিবর্তন","Switch language"));
+        menu.getMenu().add(0,2,1,t("অ্যাপ সেটিংস","App settings"));
+        menu.getMenu().add(0,3,2,t("সম্পর্কে","About"));
+        menu.setOnMenuItemClickListener(item->{
+            if(item.getItemId()==1){setLanguage(!bn);return true;}
+            if(item.getItemId()==2){openAppInfo();return true;}
+            if(item.getItemId()==3){showAbout();return true;} return false;
+        }); menu.show();
     }
 
-    private void showAbout() {
-        new AlertDialog.Builder(this)
-            .setTitle(t("সম্পর্কে", "About"))
-            .setMessage(t(
-                "HyperGesture Fixed " + versionName() + "\n\n"
-                + "HyperOS-এ থার্ড-পার্টি লঞ্চার ব্যবহার করলেও জেসচার নেভিগেশন ফিরিয়ে আনে। "
-                + "পাশ থেকে টানলে Back, নিচ থেকে টানলে Home, টেনে ধরে রাখলে Recent। রুট লাগে না।\n\n"
-                + "তৈরি: MD REAN ISLAM",
-                "HyperGesture Fixed " + versionName() + "\n\n"
-                + "Brings gesture navigation back on HyperOS with any third-party launcher. "
-                + "Swipe from the side for Back, from the bottom for Home, swipe and hold for Recents. No root needed.\n\n"
-                + "Made by MD REAN ISLAM"))
-            .setPositiveButton(t("ঠিক আছে", "OK"), null)
-            .show();
+    private void addInfoRow(LinearLayout parent,String glyph,String title,String detail) {
+        LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(0,dp(14),0,0);
+        TextView icon=label(glyph,21,PURPLE,true); icon.setGravity(Gravity.CENTER); row.addView(icon,new LinearLayout.LayoutParams(dp(36),dp(36)));
+        LinearLayout texts=column(); texts.setPadding(dp(12),0,0,0); texts.addView(label(title,15,INK,true));
+        TextView sub=label(detail,13,MUTED,false); sub.setPadding(0,dp(2),0,0); texts.addView(sub); row.addView(texts); parent.addView(row);
     }
 
-    private void setLang(boolean bangla) {
-        bn = bangla;
-        prefs.edit().putBoolean("bn", bn).apply();
-        buildUi();
+    private void addAction(LinearLayout parent,String number,String title,String sub,View.OnClickListener click) {
+        LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(15),dp(13),dp(14),dp(13));
+        row.setBackground(shape(Color.WHITE,17)); row.setElevation(dp(1));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.bottomMargin=dp(9); row.setLayoutParams(p);
+        TextView n=label(number,12,PURPLE,true); n.setGravity(Gravity.CENTER); n.setBackground(shape(Color.rgb(243,238,255),11)); row.addView(n,new LinearLayout.LayoutParams(dp(39),dp(39)));
+        LinearLayout texts=column(); texts.setPadding(dp(13),0,0,0); texts.addView(label(title,15,INK,true));
+        TextView caption=label(sub,12,MUTED,false); caption.setPadding(0,dp(3),0,0); texts.addView(caption);
+        row.addView(texts,new LinearLayout.LayoutParams(0,-2,1)); TextView arrow=label("›",25,MUTED,false); row.addView(arrow);
+        row.setOnClickListener(click); row.setFocusable(true); parent.addView(row);
     }
 
-    private String versionName() {
-        try {
-            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
-            return "v" + pi.versionName;
-        } catch (Exception e) { return ""; }
+    private View languageButton(String text,boolean active,boolean bangla) {
+        TextView b=label(text,15,active?Color.WHITE:INK,true); b.setGravity(Gravity.CENTER);
+        b.setBackground(shape(active?PURPLE:Color.rgb(244,243,248),14)); b.setOnClickListener(v->setLanguage(bangla)); return b;
     }
 
-    private boolean serviceEnabled() {
-        String enabled = Settings.Secure.getString(getContentResolver(),
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (TextUtils.isEmpty(enabled)) return false;
-        return enabled.toLowerCase().contains(getPackageName().toLowerCase());
+    private void setLanguage(boolean value){bn=value;prefs.edit().putBoolean("bn",bn).apply();buildUi();}
+    private String versionName(){try{PackageInfo p=getPackageManager().getPackageInfo(getPackageName(),0);return "v"+p.versionName;}catch(Exception e){return "v1.4";}}
+
+    private boolean serviceEnabled(){
+        String raw=Settings.Secure.getString(getContentResolver(),Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if(TextUtils.isEmpty(raw))return false;
+        String target=new ComponentName(this,GestureService.class).flattenToString();
+        for(String item:raw.split(":"))if(target.equalsIgnoreCase(item))return true;
+        return false;
+    }
+    private boolean batteryOk(){try{PowerManager p=(PowerManager)getSystemService(Context.POWER_SERVICE);return p!=null&&p.isIgnoringBatteryOptimizations(getPackageName());}catch(Exception e){return false;}}
+    private String state(boolean ok){return ok?"✓  ":"○  ";}
+    private void refreshStatus(){if(serviceStatus==null)return;
+        boolean s=serviceEnabled(),o=s,b=batteryOk();
+        serviceStatus.setText(state(s)+t("Accessibility service "+(s?"চালু":"বন্ধ"),"Accessibility service  "+(s?"On":"Off")));
+        overlayStatus.setText(state(o)+t("জেসচার overlay "+(s?"সক্রিয়":"বন্ধ"),"Gesture overlay  "+(s?"Active":"Inactive")));
+        batteryStatus.setText(state(b)+t("ব্যাটারি অপ্টিমাইজেশন "+(b?"বন্ধ":"চালু"),"Battery optimization  "+(b?"Off":"On")));
+        serviceStatus.setTextColor(s?GREEN:INK);overlayStatus.setTextColor(o?GREEN:INK);batteryStatus.setTextColor(b?GREEN:INK);
     }
 
-    private String mark(boolean ok) { return ok ? "✅ " : "⚠️ "; }
-
-    private boolean overlayOk() {
-        return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this);
-    }
-
-    private boolean batteryOk() {
-        try {
-            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
-        } catch (Exception e) { return false; }
-    }
-
-    private String statusText() {
-        return mark(serviceEnabled()) + t("জেসচার সার্ভিস (Accessibility)", "Gesture service (Accessibility)")
-            + "\n" + mark(overlayOk()) + t("Overlay অনুমতি", "Overlay permission")
-            + "\n" + mark(batteryOk()) + t("ব্যাটারি সাশ্রয় বন্ধ", "Battery saving off")
-            + (serviceEnabled() ? "" : "\n" + t("সার্ভিস বন্ধ — ০ ও ১ নম্বর বাটন চাপুন", "Service is OFF — tap buttons 0 and 1"));
-    }
-
-    // ---- Settings openers: try several known addresses, never crash ----
-    private boolean tryOpen(Intent i) {
-        try {
-            if (i.resolveActivity(getPackageManager()) == null) return false;
-            startActivity(i);
-            return true;
-        } catch (Exception e) { return false; }
-    }
-
-    private void openFirst(String manualHint, Intent... candidates) {
-        for (Intent i : candidates) if (tryOpen(i)) return;
-        Toast.makeText(this, manualHint, Toast.LENGTH_LONG).show();
-        tryOpen(new Intent(Settings.ACTION_SETTINGS));
-    }
-
-    private Intent comp(String pkg, String cls) {
-        Intent i = new Intent();
-        i.setComponent(new ComponentName(pkg, cls));
-        return i;
-    }
-
-    private void openAppInfo() {
-        Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-        details.setData(Uri.parse("package:" + getPackageName()));
-        openFirst(t("Settings → Apps → HyperGesture Fixed খুলুন", "Open Settings → Apps → HyperGesture Fixed"),
-            details,
-            new Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS),
-            new Intent(Settings.ACTION_APPLICATION_SETTINGS));
-    }
-
-    private void openAccessibility() {
-        String svc = getPackageName() + "/" + getPackageName() + ".GestureService";
-        Intent main = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-        Bundle args = new Bundle();
-        args.putString(":settings:fragment_args_key", svc);
-        main.putExtra(":settings:show_fragment_args", args);
-        main.putExtra(":settings:fragment_args_key", svc);
-        openFirst(t("Settings → Accessibility → HyperGesture Fixed চালু করুন", "Settings → Accessibility → turn on HyperGesture Fixed"),
-            main,
-            comp("com.android.settings", "com.android.settings.Settings$AccessibilitySettingsActivity"),
-            new Intent("android.settings.ACCESSIBILITY_SETTINGS"));
-    }
-
-    private void openOverlay() {
-        if (overlayOk()) {
-            Toast.makeText(this, t("Overlay অনুমতি আগেই দেওয়া আছে ✅", "Overlay permission already given ✅"), Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Intent withPkg = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-            Uri.parse("package:" + getPackageName()));
-        openFirst(t("Settings → Apps → Special access → Display over other apps", "Settings → Apps → Special access → Display over other apps"),
-            withPkg, new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));
-    }
-
-    private void openDefaultLauncher() {
-        openFirst(t("Settings → Apps → Default apps → Home app", "Settings → Apps → Default apps → Home app"),
-            new Intent(Settings.ACTION_HOME_SETTINGS),
-            new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
-            comp("com.android.settings", "com.android.settings.Settings$HomeSettingsActivity"));
-    }
-
-    private void openNavigation() {
-        openFirst(t("Settings → Home screen → System navigation → Gestures", "Settings → Home screen → System navigation → Gestures"),
-            comp("com.android.settings", "com.android.settings.Settings$FullScreenDisplaySettingsActivity"),
-            new Intent("android.settings.NAVIGATION_SETTINGS"),
-            comp("com.android.settings", "com.android.settings.Settings$HomeScreenSettingsActivity"),
-            new Intent(Settings.ACTION_DISPLAY_SETTINGS));
-    }
-
-    private void openAutostart() {
-        Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-        details.setData(Uri.parse("package:" + getPackageName()));
-        openFirst(t("Settings → Apps → HyperGesture Fixed → Autostart চালু করুন", "Settings → Apps → HyperGesture Fixed → turn on Autostart"),
-            comp("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
-            details);
-    }
-
-    private void openBattery() {
-        if (batteryOk()) {
-            Toast.makeText(this, t("ব্যাটারি সাশ্রয় আগেই বন্ধ আছে ✅", "Battery saving already off ✅"), Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Intent req = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-            Uri.parse("package:" + getPackageName()));
-        openFirst(t("Settings → Apps → HyperGesture Fixed → Battery → No restrictions", "Settings → Apps → HyperGesture Fixed → Battery → No restrictions"),
-            req, new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-    }
-
-    private LinearLayout card() {
-        LinearLayout c = new LinearLayout(this);
-        c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackground(rounded(CARD, 16));
-        c.setPadding(dp(18), dp(16), dp(18), dp(16));
-        c.setElevation(dp(2));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        p.setMargins(0, 0, 0, dp(14));
-        c.setLayoutParams(p);
-        return c;
-    }
-
-    private TextView text(String s, int sp, int color, boolean bold) {
-        TextView tv = new TextView(this);
-        tv.setText(s);
-        tv.setTextSize(sp);
-        tv.setTextColor(color);
-        if (bold) tv.setTypeface(Typeface.DEFAULT_BOLD);
-        return tv;
-    }
-
-    private TextView body(String s) {
-        TextView tv = text(s, 15, Color.parseColor("#3a2b42"), false);
-        tv.setLineSpacing(0, 1.25f);
-        tv.setPadding(0, dp(8), 0, 0);
-        return tv;
-    }
-
-    private Button btn(String label, boolean primary, View.OnClickListener l) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextSize(16);
-        b.setAllCaps(false);
-        b.setTextColor(primary ? Color.WHITE : PLUM);
-        b.setBackground(rounded(primary ? PURPLE : Color.parseColor("#f0e2f7"), 14));
-        b.setPadding(dp(16), dp(14), dp(16), dp(14));
-        b.setOnClickListener(l);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        p.setMargins(0, dp(6), 0, dp(6));
-        b.setLayoutParams(p);
-        return b;
-    }
-
-    private Button langBtn(String label, boolean active) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextSize(15);
-        b.setAllCaps(false);
-        b.setTextColor(active ? Color.WHITE : PLUM);
-        b.setBackground(rounded(active ? ROSE : Color.parseColor("#f0e2f7"), 20));
-        b.setPadding(dp(22), dp(8), dp(22), dp(8));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        p.setMargins(dp(6), 0, dp(6), 0);
-        b.setLayoutParams(p);
-        return b;
-    }
+    private boolean tryOpen(Intent i){try{if(i.resolveActivity(getPackageManager())==null)return false;startActivity(i);return true;}catch(Exception e){return false;}}
+    private void openFirst(String hint,Intent... intents){for(Intent i:intents)if(tryOpen(i))return;Toast.makeText(this,hint,Toast.LENGTH_LONG).show();tryOpen(new Intent(Settings.ACTION_SETTINGS));}
+    private Intent component(String pkg,String cls){Intent i=new Intent();i.setComponent(new ComponentName(pkg,cls));return i;}
+    private void openAppInfo(){Intent i=new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()));openFirst("Settings → Apps → HyperGesture Fixed",i);}
+    private void openAccessibility(){openFirst(t("Settings → Accessibility → HyperGesture Fixed চালু করুন","Settings → Accessibility → turn on HyperGesture Fixed"),new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));}
+    private void openBattery(){if(Build.VERSION.SDK_INT<23||batteryOk()){Toast.makeText(this,t("ব্যাটারি অপ্টিমাইজেশন বন্ধ আছে","Battery optimization is already disabled"),Toast.LENGTH_SHORT).show();return;}
+        Intent req=new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,Uri.parse("package:"+getPackageName()));openFirst("Settings → Apps → HyperGesture Fixed → Battery → Unrestricted",req,new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));}
+    private void openDefaultLauncher(){openFirst("Settings → Apps → Default apps → Home app",new Intent(Settings.ACTION_HOME_SETTINGS),new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));}
+    private void openNavigation(){openFirst("Settings → Home screen → System navigation",new Intent("android.settings.NAVIGATION_SETTINGS"),new Intent(Settings.ACTION_DISPLAY_SETTINGS));}
+    private void openAutostart(){openFirst("Settings → Apps → Permissions → Autostart",component("com.miui.securitycenter","com.miui.permcenter.autostart.AutoStartManagementActivity"),new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));}
+    private void showAbout(){new AlertDialog.Builder(this).setTitle(t("সম্পর্কে","About HyperGesture Fixed"))
+        .setMessage(t("HyperOS ও অন্যান্য Android ফোনে edge gesture navigation।\n\nপাশ থেকে Back, নিচ থেকে Home, swipe করে ধরে রাখলে Recents। কোনো root, account বা internet দরকার নেই।\n\nAccessibility service শুধু edge gesture শনাক্ত করে; স্ক্রিনের লেখা বা টাইপ করা তথ্য পড়ে না।","Edge gesture navigation for HyperOS and Android.\n\nSwipe from the side for Back, from the bottom for Home, or swipe and hold for Recents. No root, account, or internet required.\n\nThe accessibility service recognizes edge gestures only; it does not read screen content or what you type."))
+        .setPositiveButton(t("ঠিক আছে","OK"),null).show();}
 }
