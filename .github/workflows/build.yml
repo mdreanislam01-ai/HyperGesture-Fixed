@@ -19,12 +19,14 @@ jobs:
             cp app/src/main/res/mipmap-$d/ic_launcher.png app/src/main/res/mipmap-$d/ic_launcher_round.png
           done
       - run: gradle assembleDebug --stacktrace
+      - name: Rename APK
+        run: mv app/build/outputs/apk/debug/app-debug.apk HyperGestureFixed.apk
       - uses: actions/upload-artifact@v4
-        with: { name: HyperGestureFixed-APK, path: app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: HyperGestureFixed-APK, path: HyperGestureFixed.apk }
       - name: Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2
-          name: HyperGesture Fixed v1.2
-          files: app/build/outputs/apk/debug/app-debug.apk
+          tag_name: v1.2.1
+          name: HyperGesture Fixed v1.2.1
+          files: HyperGestureFixed.apk
