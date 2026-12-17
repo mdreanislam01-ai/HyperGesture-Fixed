@@ -45,8 +45,9 @@ class AppLanguageTest {
     }
 
     @Test
-    fun `the system language is the choice until one is made`() {
-        assertNull(AppLanguage.current(context))
+    fun `English is selected on first launch`() {
+        assertEquals("en", AppLanguage.current(context))
+        assertEquals("Language", context.getString(R.string.label_language))
         assertEquals(context, AppLanguage.wrap(context))
     }
 
