@@ -1,0 +1,5 @@
+HyperGesture Fixed is based on HyperGesture v2.4.0 by Henrique Almeida (@h3nc4) and contributors.
+Upstream source: https://github.com/h3nc4/HyperGesture/tree/v2.4.0
+Upstream license: GNU General Public License v3.0 or later (see LICENSE).
+
+This repository contains a modified version. Changes include package/application identity, app name and branding, a custom launcher icon, English-first language initialization with legacy Bengali preference migration, additional overflow navigation, and update checks pointed at this fork's releases. The modified work is distributed under GPL-3.0-or-later.
