@@ -2,6 +2,7 @@ package com.rean.gesture;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -9,7 +10,10 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.content.Context;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -104,31 +108,31 @@ public class MainActivity extends Activity {
         LinearLayout setupCard = card();
         setupCard.addView(text(t("সেটআপের ধাপ", "Setup steps"), 17, PLUM, true));
         setupCard.addView(body(t(
-            "১) Accessibility সেটিংসে HyperGesture Fixed চালু করুন\n"
-            + "   (আগে Settings → Apps → HyperGesture Fixed → ⋮ → Allow restricted settings দিতে হতে পারে)\n"
-            + "২) পছন্দের লঞ্চারটি ডিফল্ট করুন\n"
-            + "৩) নেভিগেশন সেটিংসে গিয়ে ৩-বাটন বার লুকান (gesture অপশন বেছে নিন)\n\n"
-            + "নোট: ফোন রিস্টার্ট বা লঞ্চার বদলালে HyperOS বাটন বার ফিরিয়ে আনতে পারে — তখন ৩ নম্বর ধাপ আবার করুন।",
-            "1) Turn on HyperGesture Fixed in Accessibility settings\n"
-            + "   (you may first need Settings → Apps → HyperGesture Fixed → ⋮ → Allow restricted settings)\n"
-            + "2) Set your favourite launcher as default\n"
-            + "3) Hide the 3-button bar in navigation settings (choose the gesture option)\n\n"
-            + "Note: after a restart or launcher change HyperOS may bring the button bar back — repeat step 3.")));
+            "নিচের বাটনগুলো ০ থেকে ৬ পর্যন্ত একে একে চাপুন:\n"
+            + "০) অ্যাপ সেটিংসে ⋮ মেনু থেকে Allow restricted settings দিন\n"
+            + "১) Accessibility-তে HyperGesture Fixed চালু করুন\n"
+            + "২) Overlay অনুমতি দিন\n"
+            + "৩) পছন্দের লঞ্চারটি ডিফল্ট করুন\n"
+            + "৪) নেভিগেশন সেটিংসে Gestures বেছে ৩-বাটন বার লুকান\n"
+            + "৫) Autostart চালু করুন, ৬) ব্যাটারি সাশ্রয় বন্ধ করুন\n\n"
+            + "নোট: ফোন রিস্টার্ট বা লঞ্চার বদলালে HyperOS বাটন বার ফিরিয়ে আনতে পারে — তখন ৪ নম্বর ধাপ আবার করুন।",
+            "Tap the buttons below in order, 0 to 6:\n"
+            + "0) In App settings, ⋮ menu → Allow restricted settings\n"
+            + "1) Turn on HyperGesture Fixed in Accessibility\n"
+            + "2) Allow display over other apps\n"
+            + "3) Set your favourite launcher as default\n"
+            + "4) In navigation settings choose Gestures to hide the 3-button bar\n"
+            + "5) Turn on Autostart, 6) turn off battery saving\n\n"
+            + "Note: after a restart or launcher change HyperOS may bring the button bar back — repeat step 4.")));
         root.addView(setupCard);
 
-        root.addView(btn(t("১) Accessibility চালু করুন", "1) Turn on Accessibility"), true, v ->
-            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))));
-        root.addView(btn(t("২) ডিফল্ট লঞ্চার বেছে নিন", "2) Choose default launcher"), false, v ->
-            startActivity(new Intent(Settings.ACTION_HOME_SETTINGS))));
-        root.addView(btn(t("৩) নেভিগেশন সেটিংস (বাটন লুকান)", "3) Navigation settings (hide buttons)"), false, v -> {
-            try { startActivity(new Intent("android.settings.NAVIGATION_SETTINGS")); }
-            catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
-        }));
-        root.addView(btn(t("অ্যাপ সেটিংস (Allow restricted settings)", "App settings (Allow restricted settings)"), false, v -> {
-            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-            i.setData(Uri.parse("package:" + getPackageName()));
-            startActivity(i);
-        }));
+        root.addView(btn(t("০) অ্যাপ সেটিংস — Allow restricted settings দিন", "0) App settings — Allow restricted settings"), false, v -> openAppInfo()));
+        root.addView(btn(t("১) Accessibility চালু করুন", "1) Turn on Accessibility"), true, v -> openAccessibility()));
+        root.addView(btn(t("২) অন্য অ্যাপের উপরে দেখানোর অনুমতি (Overlay)", "2) Display over other apps (Overlay)"), false, v -> openOverlay()));
+        root.addView(btn(t("৩) ডিফল্ট লঞ্চার বেছে নিন", "3) Choose default launcher"), false, v -> openDefaultLauncher()));
+        root.addView(btn(t("৪) নেভিগেশন সেটিংস (বাটন লুকান)", "4) Navigation settings (hide buttons)"), false, v -> openNavigation()));
+        root.addView(btn(t("৫) Autostart চালু করুন (HyperOS)", "5) Turn on Autostart (HyperOS)"), false, v -> openAutostart()));
+        root.addView(btn(t("৬) ব্যাটারি সাশ্রয় বন্ধ করুন", "6) Turn off battery saving for this app"), false, v -> openBattery()));
 
         // Language toggle row
         LinearLayout langRow = new LinearLayout(this);
@@ -195,11 +199,7 @@ public class MainActivity extends Activity {
         menu.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: setLang(!bn); return true;
-                case 2:
-                    Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                    i.setData(Uri.parse("package:" + getPackageName()));
-                    startActivity(i);
-                    return true;
+                case 2: openAppInfo(); return true;
                 case 3: showAbout(); return true;
                 case 4:
                     Toast.makeText(this, "HyperGesture Fixed " + versionName(),
@@ -247,11 +247,112 @@ public class MainActivity extends Activity {
         return enabled.toLowerCase().contains(getPackageName().toLowerCase());
     }
 
+    private String mark(boolean ok) { return ok ? "✅ " : "⚠️ "; }
+
+    private boolean overlayOk() {
+        return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this);
+    }
+
+    private boolean batteryOk() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+        } catch (Exception e) { return false; }
+    }
+
     private String statusText() {
-        return serviceEnabled()
-            ? t("✅ জেসচার সার্ভিস চালু আছে", "✅ Gesture service is ON")
-            : t("⚠️ জেসচার সার্ভিস বন্ধ — নিচের ১ নম্বর বাটনে চালু করুন",
-                "⚠️ Gesture service is OFF — turn it on with button 1 below");
+        return mark(serviceEnabled()) + t("জেসচার সার্ভিস (Accessibility)", "Gesture service (Accessibility)")
+            + "\n" + mark(overlayOk()) + t("Overlay অনুমতি", "Overlay permission")
+            + "\n" + mark(batteryOk()) + t("ব্যাটারি সাশ্রয় বন্ধ", "Battery saving off")
+            + (serviceEnabled() ? "" : "\n" + t("সার্ভিস বন্ধ — ০ ও ১ নম্বর বাটন চাপুন", "Service is OFF — tap buttons 0 and 1"));
+    }
+
+    // ---- Settings openers: try several known addresses, never crash ----
+    private boolean tryOpen(Intent i) {
+        try {
+            if (i.resolveActivity(getPackageManager()) == null) return false;
+            startActivity(i);
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    private void openFirst(String manualHint, Intent... candidates) {
+        for (Intent i : candidates) if (tryOpen(i)) return;
+        Toast.makeText(this, manualHint, Toast.LENGTH_LONG).show();
+        tryOpen(new Intent(Settings.ACTION_SETTINGS));
+    }
+
+    private Intent comp(String pkg, String cls) {
+        Intent i = new Intent();
+        i.setComponent(new ComponentName(pkg, cls));
+        return i;
+    }
+
+    private void openAppInfo() {
+        Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        details.setData(Uri.parse("package:" + getPackageName()));
+        openFirst(t("Settings → Apps → HyperGesture Fixed খুলুন", "Open Settings → Apps → HyperGesture Fixed"),
+            details,
+            new Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS),
+            new Intent(Settings.ACTION_APPLICATION_SETTINGS));
+    }
+
+    private void openAccessibility() {
+        String svc = getPackageName() + "/" + getPackageName() + ".GestureService";
+        Intent main = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+        Bundle args = new Bundle();
+        args.putString(":settings:fragment_args_key", svc);
+        main.putExtra(":settings:show_fragment_args", args);
+        main.putExtra(":settings:fragment_args_key", svc);
+        openFirst(t("Settings → Accessibility → HyperGesture Fixed চালু করুন", "Settings → Accessibility → turn on HyperGesture Fixed"),
+            main,
+            comp("com.android.settings", "com.android.settings.Settings$AccessibilitySettingsActivity"),
+            new Intent("android.settings.ACCESSIBILITY_SETTINGS"));
+    }
+
+    private void openOverlay() {
+        if (overlayOk()) {
+            Toast.makeText(this, t("Overlay অনুমতি আগেই দেওয়া আছে ✅", "Overlay permission already given ✅"), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent withPkg = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.parse("package:" + getPackageName()));
+        openFirst(t("Settings → Apps → Special access → Display over other apps", "Settings → Apps → Special access → Display over other apps"),
+            withPkg, new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));
+    }
+
+    private void openDefaultLauncher() {
+        openFirst(t("Settings → Apps → Default apps → Home app", "Settings → Apps → Default apps → Home app"),
+            new Intent(Settings.ACTION_HOME_SETTINGS),
+            new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
+            comp("com.android.settings", "com.android.settings.Settings$HomeSettingsActivity"));
+    }
+
+    private void openNavigation() {
+        openFirst(t("Settings → Home screen → System navigation → Gestures", "Settings → Home screen → System navigation → Gestures"),
+            comp("com.android.settings", "com.android.settings.Settings$FullScreenDisplaySettingsActivity"),
+            new Intent("android.settings.NAVIGATION_SETTINGS"),
+            comp("com.android.settings", "com.android.settings.Settings$HomeScreenSettingsActivity"),
+            new Intent(Settings.ACTION_DISPLAY_SETTINGS));
+    }
+
+    private void openAutostart() {
+        Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        details.setData(Uri.parse("package:" + getPackageName()));
+        openFirst(t("Settings → Apps → HyperGesture Fixed → Autostart চালু করুন", "Settings → Apps → HyperGesture Fixed → turn on Autostart"),
+            comp("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+            details);
+    }
+
+    private void openBattery() {
+        if (batteryOk()) {
+            Toast.makeText(this, t("ব্যাটারি সাশ্রয় আগেই বন্ধ আছে ✅", "Battery saving already off ✅"), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent req = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+            Uri.parse("package:" + getPackageName()));
+        openFirst(t("Settings → Apps → HyperGesture Fixed → Battery → No restrictions", "Settings → Apps → HyperGesture Fixed → Battery → No restrictions"),
+            req, new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
     }
 
     private LinearLayout card() {
