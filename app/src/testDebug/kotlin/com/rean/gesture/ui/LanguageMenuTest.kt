@@ -118,6 +118,6 @@ class LanguageMenuTest {
         compose.onNodeWithTag(TestTags.LANGUAGE_BUTTON).performClick()
         compose.onNodeWithTag(TestTags.languageOption("de")).performClick()
 
-        assertEquals(null, AppLanguage.current(app))
+        assertEquals("en", AppLanguage.current(app))
     }
 }

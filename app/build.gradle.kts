@@ -100,7 +100,6 @@ android {
         // Robolectric reaches FileDescriptor internals through SharedSecrets, which JDK 21 seals.
         unitTests.all {
             it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
-            it.testLogging { showStandardStreams = true }
             it.addTestListener(object : org.gradle.api.tasks.testing.TestListener {
                 override fun beforeSuite(suite: org.gradle.api.tasks.testing.TestDescriptor) {}
                 override fun afterSuite(suite: org.gradle.api.tasks.testing.TestDescriptor, result: org.gradle.api.tasks.testing.TestResult) {}

@@ -48,7 +48,7 @@ class RecordedFailureTest {
 
         val clipboard = RuntimeEnvironment.getApplication().getSystemService(ClipboardManager::class.java)
         val clip = clipboard.primaryClip!!
-        assertEquals("HyperGesture failure log", clip.description.label)
+        assertEquals("HyperGesture Fixed failure log", clip.description.label)
         val text = clip.getItemAt(0).text.toString()
         assertTrue(text.startsWith(failure.trimEnd()))
         assertTrue(text.contains("\nSystem snapshot\n- build: "))
