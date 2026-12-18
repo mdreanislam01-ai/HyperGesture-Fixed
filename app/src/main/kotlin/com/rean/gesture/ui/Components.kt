@@ -198,9 +198,11 @@ internal fun NavigationRow(
     title: String,
     supporting: String? = null,
     tag: String? = null,
+    leading: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     ListItem(
+        leadingContent = leading,
         headlineContent = { Text(title) },
         supportingContent = supporting?.let { { SupportingText(it) } },
         trailingContent = {
