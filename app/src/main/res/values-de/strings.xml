@@ -358,4 +358,8 @@
     <string name="service_off_channel">Dienst für eine App aus</string>
     <string name="service_off_notice_title">Bedienungshilfen sind für diese App aus</string>
     <string name="service_off_notice_body">Sie kommen zurück, wenn du die App verlässt.</string>
+    <string name="label_more_options">More options</string>
+    <string name="about_fixed_developer">HyperGesture Fixed customization</string>
+    <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
+    <string name="section_theme">Theme</string>
 </resources>

@@ -358,4 +358,8 @@
     <string name="service_off_channel">Service uit voor een app</string>
     <string name="service_off_notice_title">Toegankelijkheid is uit voor deze app</string>
     <string name="service_off_notice_body">Ze komt terug als je de app verlaat.</string>
+    <string name="label_more_options">More options</string>
+    <string name="about_fixed_developer">HyperGesture Fixed customization</string>
+    <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
+    <string name="section_theme">Theme</string>
 </resources>

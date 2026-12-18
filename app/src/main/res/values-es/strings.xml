@@ -362,4 +362,8 @@
     <string name="service_off_channel">Servicio apagado para una app</string>
     <string name="service_off_notice_title">La accesibilidad está apagada para esta app</string>
     <string name="service_off_notice_body">Vuelve al salir de la app.</string>
+    <string name="label_more_options">More options</string>
+    <string name="about_fixed_developer">HyperGesture Fixed customization</string>
+    <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
+    <string name="section_theme">Theme</string>
 </resources>

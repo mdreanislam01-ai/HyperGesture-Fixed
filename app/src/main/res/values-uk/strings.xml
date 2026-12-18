@@ -366,4 +366,8 @@
     <string name="service_off_channel">Службу вимкнено для застосунку</string>
     <string name="service_off_notice_title">Спеціальні можливості вимкнено для цього застосунку</string>
     <string name="service_off_notice_body">Вони повернуться, коли ви вийдете із застосунку.</string>
+    <string name="label_more_options">More options</string>
+    <string name="about_fixed_developer">HyperGesture Fixed customization</string>
+    <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
+    <string name="section_theme">Theme</string>
 </resources>

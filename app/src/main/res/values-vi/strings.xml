@@ -354,4 +354,8 @@
     <string name="service_off_channel">Dịch vụ tắt cho một ứng dụng</string>
     <string name="service_off_notice_title">Trợ năng đã tắt cho ứng dụng này</string>
     <string name="service_off_notice_body">Nó trở lại khi bạn rời ứng dụng.</string>
+    <string name="label_more_options">More options</string>
+    <string name="about_fixed_developer">HyperGesture Fixed customization</string>
+    <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
+    <string name="section_theme">Theme</string>
 </resources>

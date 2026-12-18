@@ -362,4 +362,8 @@
     <string name="service_off_channel">Service éteint pour une app</string>
     <string name="service_off_notice_title">L\'accessibilité est éteinte pour cette app</string>
     <string name="service_off_notice_body">Elle revient quand vous quittez l\'app.</string>
+    <string name="label_more_options">More options</string>
+    <string name="about_fixed_developer">HyperGesture Fixed customization</string>
+    <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
+    <string name="section_theme">Theme</string>
 </resources>
