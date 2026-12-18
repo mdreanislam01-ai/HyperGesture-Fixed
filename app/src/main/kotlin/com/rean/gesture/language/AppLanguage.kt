@@ -49,12 +49,13 @@ internal object AppLanguage {
         if (marker.getBoolean("done", false)) return
         val oldPrefs = context.getSharedPreferences("hgf", Context.MODE_PRIVATE)
         val initialTag = if (oldPrefs.getBoolean("bn", false)) "bn" else "en"
+        // Always persist locally too: current() falls back to it where the
+        // platform locale list is empty (and in unit tests).
+        runBlocking { context.languageStore.set(initialTag) }
+        holder(context).tag = initialTag
         if (systemDoesIt) {
             context.getSystemService(LocaleManager::class.java).applicationLocales =
                 LocaleList.forLanguageTags(initialTag)
-        } else {
-            runBlocking { context.languageStore.set(initialTag) }
-            holder(context).tag = initialTag
         }
         marker.edit().putBoolean("done", true).apply()
     }
@@ -64,12 +65,15 @@ internal object AppLanguage {
         if (systemDoesIt) {
             val locales = context.getSystemService(LocaleManager::class.java).applicationLocales
             Languages.match(locales.takeUnless { it.isEmpty }?.get(0)?.toLanguageTag())
+                ?: holder(context).tag
         } else {
             holder(context).tag
         }
 
     /** Applies [tag] and recreates [activity], which re-resolves every string and the layout direction. */
     fun choose(activity: Activity, tag: String?) {
+        runBlocking { activity.applicationContext.languageStore.set(tag) }
+        holder(activity.applicationContext).tag = tag
         if (systemDoesIt) {
             // The system recreates the activity itself.
             activity.getSystemService(LocaleManager::class.java).applicationLocales =

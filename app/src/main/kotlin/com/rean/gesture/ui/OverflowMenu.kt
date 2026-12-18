@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import com.rean.gesture.R
 
 @Composable
-internal fun OverflowMenu(onOpen: (Screen) -> Unit) {
+internal fun OverflowMenu(onTheme: () -> Unit = {}, onOpen: (Screen) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box {
         IconButton(onClick = { expanded = true }) {
@@ -34,6 +34,7 @@ internal fun OverflowMenu(onOpen: (Screen) -> Unit) {
             DropdownMenuItem(text = { Text(stringResource(R.string.section_excluded_apps)) }, leadingIcon = { Text("⊘") }, onClick = { expanded = false; onOpen(Screen.EXCLUDED_APPS) })
             DropdownMenuItem(text = { Text(stringResource(R.string.section_service_off_apps)) }, leadingIcon = { Text("⏻") }, onClick = { expanded = false; onOpen(Screen.SERVICE_OFF_APPS) })
             DropdownMenuItem(text = { Text(stringResource(R.string.section_troubleshooting)) }, leadingIcon = { Text("?") }, onClick = { expanded = false; onOpen(Screen.TROUBLESHOOTING) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.section_theme)) }, leadingIcon = { Text("◐") }, onClick = { expanded = false; onTheme() })
             DropdownMenuItem(text = { Text(stringResource(R.string.section_about)) }, leadingIcon = { Text("ⓘ") }, onClick = { expanded = false; onOpen(Screen.ABOUT) })
         }
     }

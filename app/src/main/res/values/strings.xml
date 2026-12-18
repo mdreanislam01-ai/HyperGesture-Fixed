@@ -376,4 +376,5 @@
     <string name="credit_cts_body">How Circle to Search is started</string>
     <string name="url_source" translatable="false">https://github.com/mdreanislam01-ai/HyperGesture Fixed-Fixed</string>
     <string name="url_license" translatable="false">https://github.com/mdreanislam01-ai/HyperGesture Fixed-Fixed/blob/main/LICENSE</string>
+    <string name="section_theme">Theme</string>
 </resources>

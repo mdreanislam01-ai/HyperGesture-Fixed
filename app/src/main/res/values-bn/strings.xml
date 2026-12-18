@@ -361,4 +361,5 @@
     <string name="service_off_channel">অ্যাপের জন্য সেবা বন্ধ</string>
     <string name="service_off_notice_title">এই অ্যাপের জন্য অ্যাক্সেসিবিলিটি বন্ধ</string>
     <string name="service_off_notice_body">অ্যাপ ছাড়লে এটি ফিরে আসবে।</string>
+    <string name="section_theme">থিম</string>
 </resources>

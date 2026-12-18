@@ -74,8 +74,22 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val opening = if (intent.getBooleanExtra(EXTRA_OPEN_UPDATES, false)) Screen.UPDATES else null
+        val themePrefs = getSharedPreferences("theme", Context.MODE_PRIVATE)
         setContent {
-            HyperGestureTheme { HyperGestureApp(opening) }
+            var themeMode by androidx.compose.runtime.remember {
+                androidx.compose.runtime.mutableStateOf(themePrefs.getInt("mode", 0))
+            }
+            val dark = when (themeMode) {
+                1 -> false
+                2 -> true
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+            HyperGestureTheme(darkTheme = dark) {
+                HyperGestureApp(opening) {
+                    themeMode = (themeMode + 1) % 3
+                    themePrefs.edit().putInt("mode", themeMode).apply()
+                }
+            }
         }
     }
 
@@ -100,7 +114,7 @@ internal enum class Screen(@param:StringRes val title: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HyperGestureApp(opening: Screen?) {
+private fun HyperGestureApp(opening: Screen?, onTheme: () -> Unit = {}) {
     val model = rememberAppModel()
     // Held here rather than in Updates. The daily check runs on app open and home reads its result.
     val updates: UpdateViewModel = viewModel()
@@ -140,7 +154,7 @@ private fun HyperGestureApp(opening: Screen?) {
                 actions = {
                     if (screen == Screen.HOME) {
                         LanguageButton()
-                        OverflowMenu { target -> stack = stack.opening(target) }
+                        OverflowMenu(onTheme = onTheme) { target -> stack = stack.opening(target) }
                     }
                 },
                 navigationIcon = {
