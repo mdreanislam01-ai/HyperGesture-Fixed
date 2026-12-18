@@ -38,8 +38,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.5.0-fixed
-          name: HyperGesture Fixed v2.5.0-fixed
+          tag_name: v2.6.0-fixed
+          name: HyperGesture Fixed v2.6.0-fixed
           files: |
             HyperGestureFixed.apk
             hypergesture.apk
