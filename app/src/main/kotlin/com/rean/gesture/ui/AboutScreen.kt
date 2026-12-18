@@ -70,8 +70,8 @@ internal fun AboutScreen(model: AppModel) {
         leading = { Icon(painterResource(R.drawable.ic_whatsapp), contentDescription = "WhatsApp", tint = Color.Unspecified, modifier = Modifier.size(28.dp)) },
     ) { context.startFirst(Intent(Intent.ACTION_VIEW, "https://wa.me/8801411109007".toUri())) }
     NavigationRow(
-        title = "Call: 09649997742",
+        title = "Call: +8809649997742",
         supporting = "Tap to call",
         leading = { Icon(painterResource(R.drawable.ic_call), contentDescription = "Call", tint = Color.Unspecified, modifier = Modifier.size(28.dp)) },
-    ) { context.startFirst(Intent(Intent.ACTION_DIAL, "tel:09649997742".toUri())) }
+    ) { context.startFirst(Intent(Intent.ACTION_DIAL, "tel:+8809649997742".toUri())) }
 }
