@@ -370,4 +370,11 @@
     <string name="about_fixed_developer">HyperGesture Fixed customization</string>
     <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
     <string name="section_theme">Theme</string>
+    <string name="app_tagline">Навігація жестами, виправлена</string>
+    <string name="about_developed_by">Розробник: Rean Islam</string>
+    <string name="about_whatsapp_body">Торкніться для чату в WhatsApp</string>
+    <string name="about_call_body">Торкніться, щоб зателефонувати</string>
+    <string name="theme_mode_system">Система</string>
+    <string name="theme_mode_light">Світла</string>
+    <string name="theme_mode_dark">Темна</string>
 </resources>

@@ -20,9 +20,15 @@
 -->
 <resources>
     <string name="app_name">HyperGesture Fixed</string>
+    <string name="app_tagline">Gesture navigation, fixed</string>
     <string name="label_more_options">More options</string>
     <string name="about_fixed_developer">HyperGesture Fixed customization</string>
     <string name="about_fixed_developer_body">Interface, branding and release by Rean Islam. Contact on WhatsApp or call for support.</string>
+    <string name="about_developed_by">Developed by Rean Islam</string>
+    <string name="about_whatsapp_title" translatable="false">WhatsApp: +8801411109007</string>
+    <string name="about_whatsapp_body">Tap to chat on WhatsApp</string>
+    <string name="about_call_title" translatable="false">Call: +8809649997742</string>
+    <string name="about_call_body">Tap to call</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Recognises swipes from the screen edges and performs Back, Home and Recents. The service is for navigation alone, and it doesn\'t read screen content or keystrokes or send anything off your device. The app itself contacts GitHub only if you turn on its update check.</string>
@@ -374,7 +380,10 @@
     <string name="credit_victor_body">Circle to Search, Control Center tile</string>
     <string name="credit_cts" translatable="false">MiCTS, CTSLauncher</string>
     <string name="credit_cts_body">How Circle to Search is started</string>
-    <string name="url_source" translatable="false">https://github.com/mdreanislam01-ai/HyperGesture Fixed-Fixed</string>
-    <string name="url_license" translatable="false">https://github.com/mdreanislam01-ai/HyperGesture Fixed-Fixed/blob/main/LICENSE</string>
+    <string name="url_source" translatable="false">https://github.com/mdreanislam01-ai/HyperGesture-Fixed</string>
+    <string name="url_license" translatable="false">https://github.com/mdreanislam01-ai/HyperGesture-Fixed/blob/main/LICENSE</string>
     <string name="section_theme">Theme</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
 </resources>

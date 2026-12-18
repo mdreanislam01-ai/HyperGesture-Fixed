@@ -19,16 +19,20 @@ package com.rean.gesture.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 // HyperGesture Fixed brand palette: teal gesture accent and deep-navy contrast.
 // Every role is set explicitly: overriding only a few leaves the rest on Material 3's
@@ -86,24 +90,26 @@ private val DarkScheme = darkColorScheme(
     outlineVariant = Color(0xFF3C4654),
 )
 
+private val LocalDarkTheme = staticCompositionLocalOf { false }
+
 val successContainer: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFF1E5136) else Color(0xFFC3EDD4)
+    @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) Color(0xFF173D2A) else Color(0xFFD3F3DF)
 
 val onSuccessContainer: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFFA8E5BF) else Color(0xFF06331A)
+    @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) Color(0xFFA8E5BF) else Color(0xFF06331A)
 
 /** Strong enough for a status dot on the plain surface, in either theme. */
 val success: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFF7BD8A0) else Color(0xFF2F7D4F)
+    @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) Color(0xFF6DD596) else Color(0xFF217A48)
 
 val warning: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFFFFB951) else Color(0xFFA15C00)
+    @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) Color(0xFFFFB951) else Color(0xFFB56300)
 
 val warningContainer: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFF5C3D00) else Color(0xFFFFE2A8)
+    @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) Color(0xFF4C3300) else Color(0xFFFFE6B8)
 
 val onWarningContainer: Color
-    @Composable get() = if (isSystemInDarkTheme()) Color(0xFFFFDFA0) else Color(0xFF3A2600)
+    @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) Color(0xFFFFDFA0) else Color(0xFF3A2600)
 
 // Wallpaper-derived dynamic colour is deliberately not used: it makes the palette
 // unpredictable - on a neutral wallpaper everything renders grey and the badges turn muddy.
@@ -112,23 +118,25 @@ fun HyperGestureTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkScheme else LightScheme,
-        typography = Typography(
-            headlineSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp),
-            titleLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 21.sp, lineHeight = 26.sp),
-            titleMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
-            bodyLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 16.sp, lineHeight = 24.sp),
-            bodyMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 20.sp),
-            labelLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, letterSpacing = 0.6.sp),
-        ),
-        shapes = androidx.compose.material3.Shapes(
-            extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-            small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-            medium = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-            large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-            extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-        ),
-        content = content,
-    )
+    CompositionLocalProvider(LocalDarkTheme provides darkTheme) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkScheme else LightScheme,
+            typography = Typography(
+                headlineSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp),
+                titleLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 21.sp, lineHeight = 26.sp),
+                titleMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
+                bodyLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 16.sp, lineHeight = 24.sp),
+                bodyMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 20.sp),
+                labelLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, letterSpacing = 0.5.sp),
+            ),
+            shapes = Shapes(
+                extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                medium = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+            ),
+            content = content,
+        )
+    }
 }

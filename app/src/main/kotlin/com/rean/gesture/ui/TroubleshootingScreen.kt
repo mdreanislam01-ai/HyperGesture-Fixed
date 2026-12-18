@@ -48,64 +48,78 @@ internal fun TroubleshootingScreen(model: AppModel) {
     LaunchedEffect(Unit) { model.refresh() }
     val diagnostics = model.diagnostics
     SectionHeader(stringResource(R.string.section_known_fixes))
-    InfoRow(
-        title = stringResource(R.string.fix_stopped_title),
-        supporting = stringResource(R.string.fix_stopped_body),
-        actions = {
-            OutlinedButton(onClick = { openAccessibility(context) }) {
-                Text(stringResource(R.string.action_open))
-            }
-        },
-    )
-    InfoRow(
-        title = stringResource(R.string.fix_greyed_out_title),
-        supporting = stringResource(R.string.fix_greyed_out_body),
-        actions = {
-            OutlinedButton(onClick = { openAppInfo(context) }) {
-                Text(stringResource(R.string.action_open_app_info))
-            }
-        },
-    )
+    SettingsGroup {
+        InfoRow(
+            title = stringResource(R.string.fix_stopped_title),
+            supporting = stringResource(R.string.fix_stopped_body),
+            icon = R.drawable.ic_accessibility,
+            actions = {
+                OutlinedButton(onClick = { openAccessibility(context) }) {
+                    Text(stringResource(R.string.action_open))
+                }
+            },
+        )
+        GroupDivider()
+        InfoRow(
+            title = stringResource(R.string.fix_greyed_out_title),
+            supporting = stringResource(R.string.fix_greyed_out_body),
+            icon = R.drawable.ic_shield_lock,
+            actions = {
+                OutlinedButton(onClick = { openAppInfo(context) }) {
+                    Text(stringResource(R.string.action_open_app_info))
+                }
+            },
+        )
+    }
 
     SectionHeader(stringResource(R.string.section_adb_grants))
     AdbGrants { readAdbGrants(context) }
 
     SectionHeader(stringResource(R.string.section_this_device))
-    DeviceRows(diagnostics)
+    SettingsGroup {
+        DeviceRows(diagnostics)
+    }
 
     SectionHeader(stringResource(R.string.section_last_problems))
-    val none = stringResource(R.string.diag_none)
-    ValueRow(stringResource(R.string.diag_last_failure), diagnostics.lastGlobalActionFailure ?: none)
-    ValueRow(stringResource(R.string.label_last_app_switch_failure), diagnostics.lastAppSwitchFailure ?: none)
-    ValueRow(
-        label = stringResource(R.string.diag_last_circle_to_search_failure),
-        value = diagnostics.lastCircleToSearchFailure ?: none,
-        valueTag = TestTags.DIAG_CIRCLE_TO_SEARCH_FAILURE,
-    )
-    diagnostics.stopHistory?.let { history ->
-        InfoRow(title = stringResource(R.string.diag_stop_history))
-        MonospaceBlock(history)
-    }
-    val stuck = diagnostics.lastStuckStream
-    ValueRow(
-        label = stringResource(R.string.diag_last_stuck_stream),
-        value = stuck?.lineSequence()?.first()?.removePrefix(StuckStreamLog.MARKER)?.trim() ?: none,
-        valueTag = TestTags.DIAG_STUCK_STREAM,
-    )
-    // The newest events are at the end, right before the release.
-    stuck?.let { report ->
-        val tail = report.takeLast(MAX_FAILURE_CHARS)
-        MonospaceBlock(if (tail.length < report.length) tail.substringAfter('\n') else tail)
-    }
-    diagnostics.lastRecordedFailure?.let { failure ->
-        val copied = stringResource(R.string.snackbar_failure_copied)
-        // Android 13 and later confirm a copy themselves, and a snackbar under that would say it twice.
-        val announce = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-        RecordedFailure(
-            failure = failure,
-            onCopied = { if (announce) model.announce(copied) },
-            onClear = model::clearRecordedFailure,
+    SettingsGroup {
+        val none = stringResource(R.string.diag_none)
+        ValueRow(stringResource(R.string.diag_last_failure), diagnostics.lastGlobalActionFailure ?: none)
+        GroupDivider()
+        ValueRow(stringResource(R.string.label_last_app_switch_failure), diagnostics.lastAppSwitchFailure ?: none)
+        GroupDivider()
+        ValueRow(
+            label = stringResource(R.string.diag_last_circle_to_search_failure),
+            value = diagnostics.lastCircleToSearchFailure ?: none,
+            valueTag = TestTags.DIAG_CIRCLE_TO_SEARCH_FAILURE,
         )
+        diagnostics.stopHistory?.let { history ->
+            GroupDivider()
+            InfoRow(title = stringResource(R.string.diag_stop_history))
+            MonospaceBlock(history)
+        }
+        val stuck = diagnostics.lastStuckStream
+        GroupDivider()
+        ValueRow(
+            label = stringResource(R.string.diag_last_stuck_stream),
+            value = stuck?.lineSequence()?.first()?.removePrefix(StuckStreamLog.MARKER)?.trim() ?: none,
+            valueTag = TestTags.DIAG_STUCK_STREAM,
+        )
+        // The newest events are at the end, right before the release.
+        stuck?.let { report ->
+            val tail = report.takeLast(MAX_FAILURE_CHARS)
+            MonospaceBlock(if (tail.length < report.length) tail.substringAfter('\n') else tail)
+        }
+        diagnostics.lastRecordedFailure?.let { failure ->
+            GroupDivider()
+            val copied = stringResource(R.string.snackbar_failure_copied)
+            // Android 13 and later confirm a copy themselves, and a snackbar under that would say it twice.
+            val announce = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+            RecordedFailure(
+                failure = failure,
+                onCopied = { if (announce) model.announce(copied) },
+                onClear = model::clearRecordedFailure,
+            )
+        }
     }
     TextButton(onClick = model::refresh, modifier = Modifier.padding(horizontal = 4.dp)) {
         Text(stringResource(R.string.action_refresh_diagnostics))

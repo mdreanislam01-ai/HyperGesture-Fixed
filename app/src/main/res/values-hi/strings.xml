@@ -362,4 +362,11 @@
     <string name="about_fixed_developer">HyperGesture Fixed customization</string>
     <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
     <string name="section_theme">Theme</string>
+    <string name="app_tagline">जेस्चर नेविगेशन, बेहतर</string>
+    <string name="about_developed_by">डेवलपर: Rean Islam</string>
+    <string name="about_whatsapp_body">WhatsApp पर चैट करने के लिए टैप करें</string>
+    <string name="about_call_body">कॉल करने के लिए टैप करें</string>
+    <string name="theme_mode_system">सिस्टम</string>
+    <string name="theme_mode_light">लाइट</string>
+    <string name="theme_mode_dark">डार्क</string>
 </resources>

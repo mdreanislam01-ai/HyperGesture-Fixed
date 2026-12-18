@@ -32,59 +32,77 @@ internal fun HomeScreen(model: AppModel, updates: UpdateViewModel, onOpen: (Scre
     SetupGroup(model) { onOpen(Screen.SETUP) }
 
     SectionHeader(stringResource(R.string.section_features))
-    SplitSwitchRow(
-        title = stringResource(R.string.section_app_switch),
-        supporting = appSwitchingSummary(model),
-        checked = model.configuration.appSwitchEnabled,
-        rowTag = TestTags.ROW_APP_SWITCHING,
-        switchTag = TestTags.SWITCH_APP_SWITCH,
-        onOpen = { onOpen(Screen.APP_SWITCHING) },
-    ) { on -> model.update { it.copy(appSwitchEnabled = on) } }
-    SplitSwitchRow(
-        title = stringResource(R.string.section_circle_to_search),
-        supporting = circleToSearchSummary(model),
-        checked = model.configuration.circleToSearchEnabled,
-        rowTag = TestTags.ROW_CIRCLE_TO_SEARCH,
-        switchTag = TestTags.SWITCH_CIRCLE_TO_SEARCH,
-        onOpen = { onOpen(Screen.CIRCLE_TO_SEARCH) },
-    ) { on -> model.update { it.copy(circleToSearchEnabled = on) } }
-    SplitSwitchRow(
-        title = stringResource(R.string.section_updates),
-        supporting = updatesSummary(updateState),
-        checked = updateState.enabled,
-        rowTag = TestTags.ROW_UPDATES,
-        switchTag = TestTags.SWITCH_UPDATE_CHECK,
-        onOpen = { onOpen(Screen.UPDATES) },
-        onChange = updates::setEnabled,
-    )
+    SettingsGroup {
+        SplitSwitchRow(
+            title = stringResource(R.string.section_app_switch),
+            supporting = appSwitchingSummary(model),
+            checked = model.configuration.appSwitchEnabled,
+            rowTag = TestTags.ROW_APP_SWITCHING,
+            switchTag = TestTags.SWITCH_APP_SWITCH,
+            icon = R.drawable.ic_app_switch,
+            onOpen = { onOpen(Screen.APP_SWITCHING) },
+        ) { on -> model.update { it.copy(appSwitchEnabled = on) } }
+        GroupDivider()
+        SplitSwitchRow(
+            title = stringResource(R.string.section_circle_to_search),
+            supporting = circleToSearchSummary(model),
+            checked = model.configuration.circleToSearchEnabled,
+            rowTag = TestTags.ROW_CIRCLE_TO_SEARCH,
+            switchTag = TestTags.SWITCH_CIRCLE_TO_SEARCH,
+            icon = R.drawable.ic_search_circle,
+            onOpen = { onOpen(Screen.CIRCLE_TO_SEARCH) },
+        ) { on -> model.update { it.copy(circleToSearchEnabled = on) } }
+        GroupDivider()
+        SplitSwitchRow(
+            title = stringResource(R.string.section_updates),
+            supporting = updatesSummary(updateState),
+            checked = updateState.enabled,
+            rowTag = TestTags.ROW_UPDATES,
+            switchTag = TestTags.SWITCH_UPDATE_CHECK,
+            icon = R.drawable.ic_update,
+            onOpen = { onOpen(Screen.UPDATES) },
+            onChange = updates::setEnabled,
+        )
+    }
 
     SectionHeader(stringResource(R.string.section_more))
-    NavigationRow(
-        title = stringResource(R.string.section_gestures),
-        supporting = gestureSettingsSummary(model.configuration),
-        tag = TestTags.ROW_GESTURE_SETTINGS,
-    ) { onOpen(Screen.GESTURE_SETTINGS) }
-    NavigationRow(
-        title = stringResource(R.string.section_excluded_apps),
-        supporting = excludedAppsSummary(model.excludedApps.size),
-        tag = TestTags.ROW_EXCLUDED_APPS,
-    ) { onOpen(Screen.EXCLUDED_APPS) }
-    NavigationRow(
-        title = stringResource(R.string.section_service_off_apps),
-        supporting = excludedAppsSummary(model.serviceOffApps.size),
-        tag = TestTags.ROW_SERVICE_OFF_APPS,
-    ) { onOpen(Screen.SERVICE_OFF_APPS) }
-    NavigationRow(
-        title = stringResource(R.string.section_troubleshooting),
-        tag = TestTags.ROW_TROUBLESHOOTING,
-    ) { onOpen(Screen.TROUBLESHOOTING) }
-    NavigationRow(
-        title = stringResource(R.string.section_about),
-        supporting = model.diagnostics.appVersionName?.let {
-            stringResource(R.string.about_version_summary, it)
-        },
-        tag = TestTags.ROW_ABOUT,
-    ) { onOpen(Screen.ABOUT) }
+    SettingsGroup {
+        NavigationRow(
+            title = stringResource(R.string.section_gestures),
+            supporting = gestureSettingsSummary(model.configuration),
+            tag = TestTags.ROW_GESTURE_SETTINGS,
+            icon = R.drawable.ic_tune,
+        ) { onOpen(Screen.GESTURE_SETTINGS) }
+        GroupDivider()
+        NavigationRow(
+            title = stringResource(R.string.section_excluded_apps),
+            supporting = excludedAppsSummary(model.excludedApps.size),
+            tag = TestTags.ROW_EXCLUDED_APPS,
+            icon = R.drawable.ic_block,
+        ) { onOpen(Screen.EXCLUDED_APPS) }
+        GroupDivider()
+        NavigationRow(
+            title = stringResource(R.string.section_service_off_apps),
+            supporting = excludedAppsSummary(model.serviceOffApps.size),
+            tag = TestTags.ROW_SERVICE_OFF_APPS,
+            icon = R.drawable.ic_power_off,
+        ) { onOpen(Screen.SERVICE_OFF_APPS) }
+        GroupDivider()
+        NavigationRow(
+            title = stringResource(R.string.section_troubleshooting),
+            tag = TestTags.ROW_TROUBLESHOOTING,
+            icon = R.drawable.ic_help,
+        ) { onOpen(Screen.TROUBLESHOOTING) }
+        GroupDivider()
+        NavigationRow(
+            title = stringResource(R.string.section_about),
+            supporting = model.diagnostics.appVersionName?.let {
+                stringResource(R.string.about_version_summary, it)
+            },
+            tag = TestTags.ROW_ABOUT,
+            icon = R.drawable.ic_info,
+        ) { onOpen(Screen.ABOUT) }
+    }
 }
 
 /** The checklist stays on home until gestures can run unattended, then folds into one row. */
@@ -93,16 +111,19 @@ private fun SetupGroup(model: AppModel, onOpenSetup: () -> Unit) {
     val checklist = model.checklist
     if (checklist.essentialsDone) {
         val left = checklist.recommendedLeft
-        NavigationRow(
-            title = stringResource(R.string.section_setup),
-            supporting = if (left == 0) {
-                stringResource(R.string.chip_done)
-            } else {
-                pluralStringResource(R.plurals.setup_recommended_left, left, left)
-            },
-            tag = TestTags.ROW_SETUP,
-            onClick = onOpenSetup,
-        )
+        SettingsGroup {
+            NavigationRow(
+                title = stringResource(R.string.section_setup),
+                supporting = if (left == 0) {
+                    stringResource(R.string.chip_done)
+                } else {
+                    pluralStringResource(R.plurals.setup_recommended_left, left, left)
+                },
+                tag = TestTags.ROW_SETUP,
+                icon = R.drawable.ic_setup,
+                onClick = onOpenSetup,
+            )
+        }
         return
     }
     SectionHeader(
@@ -113,5 +134,7 @@ private fun SetupGroup(model: AppModel, onOpenSetup: () -> Unit) {
             checklist.required.size,
         ),
     )
-    SetupRows(checklist.required, model)
+    SettingsGroup {
+        SetupRows(checklist.required, model)
+    }
 }

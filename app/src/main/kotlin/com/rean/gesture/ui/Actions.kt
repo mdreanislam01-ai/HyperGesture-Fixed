@@ -55,8 +55,11 @@ private fun Context.findActivity(): Activity? {
     return null
 }
 
-internal fun openAccessibility(context: Context) =
-    context.startFirst(GestureTileService.accessibilityIntent(context))
+internal fun openAccessibility(context: Context) = context.startFirst(
+    GestureTileService.accessibilityIntent(context),
+    Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+    appDetails(context),
+)
 
 /** Autostart decides whether HyperOS restores the service after a reboot. */
 internal fun openAutostart(context: Context) = context.startFirst(
@@ -65,7 +68,10 @@ internal fun openAutostart(context: Context) = context.startFirst(
 )
 
 /** Power and restricted settings both live on this page, which is about this app alone. */
-internal fun openAppInfo(context: Context) = context.startFirst(appDetails(context))
+internal fun openAppInfo(context: Context) = context.startFirst(
+    appDetails(context),
+    Intent(Settings.ACTION_SETTINGS),
+)
 
 private fun appDetails(context: Context) = Intent(
     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -82,8 +88,11 @@ internal fun openNotificationSettings(context: Context) = context.startFirst(
 internal fun notificationsAllowed(context: Context): Boolean =
     NotificationManagerCompat.from(context).areNotificationsEnabled()
 
-internal fun openUsageAccess(context: Context) =
-    context.startFirst(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+internal fun openUsageAccess(context: Context) = context.startFirst(
+    Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, "package:${context.packageName}".toUri()),
+    Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
+    appDetails(context),
+)
 
 /** AOSP's assist and voice input screen, where the assistant is chosen. */
 internal fun openAssistantSettings(context: Context) = context.startFirst(

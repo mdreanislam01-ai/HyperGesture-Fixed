@@ -18,25 +18,29 @@
 package com.rean.gesture.ui
 
 import android.os.Build
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -45,8 +49,12 @@ import com.rean.gesture.diagnostics.ServiceStatus
 import com.rean.gesture.gesture.GestureConfiguration
 import com.rean.gesture.pause.PauseReason
 import com.rean.gesture.pause.PauseText
+import com.rean.gesture.ui.theme.onSuccessContainer
+import com.rean.gesture.ui.theme.onWarningContainer
 import com.rean.gesture.ui.theme.success
+import com.rean.gesture.ui.theme.successContainer
 import com.rean.gesture.ui.theme.warning
+import com.rean.gesture.ui.theme.warningContainer
 
 /** The answer to why the app was opened, with the one action the current state needs. */
 @Composable
@@ -70,29 +78,64 @@ internal fun StatusBlock(
         ServiceStatus.PAUSED -> R.string.status_paused_lead
         ServiceStatus.WORKING -> workingBody(configuration)
     }
-    Card(
+    val (containerColor, accentColor, badgeColor) = when (status) {
+        ServiceStatus.WORKING -> Triple(
+            successContainer.copy(alpha = 0.45f),
+            success,
+            onSuccessContainer,
+        )
+        ServiceStatus.PAUSED -> Triple(
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.colorScheme.primary,
+            MaterialTheme.colorScheme.onSurface,
+        )
+        ServiceStatus.OFF, ServiceStatus.STOPPED, ServiceStatus.DEGRADED -> Triple(
+            warningContainer.copy(alpha = 0.45f),
+            warning,
+            onWarningContainer,
+        )
+    }
+    val statusIcon = when (status) {
+        ServiceStatus.WORKING -> R.drawable.ic_check_circle
+        ServiceStatus.PAUSED -> R.drawable.ic_pause_circle
+        ServiceStatus.OFF, ServiceStatus.STOPPED, ServiceStatus.DEGRADED -> R.drawable.ic_warning
+    }
+
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        shape = RoundedCornerShape(22.dp),
+        color = containerColor,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.30f)),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(12.dp)
-                        .background(if (status == ServiceStatus.WORKING) success else warning, CircleShape),
-                )
+                        .size(40.dp)
+                        .background(accentColor.copy(alpha = 0.16f), RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(statusIcon),
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
                 Text(
                     text = stringResource(title),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
+                    color = badgeColor,
                     modifier = Modifier
-                        .padding(start = 10.dp)
+                        .padding(start = 12.dp)
                         .testTag(TestTags.SERVICE_STATUS),
                 )
             }
@@ -102,19 +145,31 @@ internal fun StatusBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (status == ServiceStatus.PAUSED) {
-                PauseText.linesOf(pauseReasons).forEach { line ->
-                    Text(
-                        text = line.label?.let { stringResource(line.text, stringResource(it)) }
-                            ?: stringResource(line.text),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PauseText.linesOf(pauseReasons).forEach { line ->
+                        Text(
+                            text = "• " + (line.label?.let { stringResource(line.text, stringResource(it)) }
+                                ?: stringResource(line.text)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             when (status) {
                 ServiceStatus.OFF -> {
-                    Button(onClick = { openAccessibility(context) }) {
-                        Text(stringResource(R.string.action_turn_on))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(onClick = { openAccessibility(context) }) {
+                            Text(stringResource(R.string.action_turn_on))
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            OutlinedButton(onClick = { openAppInfo(context) }) {
+                                Text(stringResource(R.string.action_open_app_info))
+                            }
+                        }
                     }
                     // Restricted settings arrived in Android 13, for apps installed outside a store.
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -123,13 +178,12 @@ internal fun StatusBlock(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        TextButton(onClick = { openAppInfo(context) }) {
-                            Text(stringResource(R.string.action_open_app_info))
-                        }
                     }
                 }
-                ServiceStatus.STOPPED, ServiceStatus.DEGRADED -> Button(onClick = { openAccessibility(context) }) {
-                    Text(stringResource(R.string.action_fix))
+                ServiceStatus.STOPPED, ServiceStatus.DEGRADED -> {
+                    Button(onClick = { openAccessibility(context) }) {
+                        Text(stringResource(R.string.action_fix))
+                    }
                 }
                 ServiceStatus.WORKING, ServiceStatus.PAUSED -> Unit
             }

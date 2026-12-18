@@ -37,11 +37,21 @@ internal fun SetupScreen(model: AppModel) {
     val checklist = model.checklist
     Column(modifier = Modifier.testTag(TestTags.SCREEN_SETUP)) {
         SectionHeader(stringResource(R.string.setup_group_required))
-        SetupRows(checklist.required, model)
+        SettingsGroup {
+            SetupRows(checklist.required, model)
+        }
         SectionHeader(stringResource(R.string.setup_group_recommended))
-        SetupRows(checklist.recommended, model)
-        KeepNavigationRow(model, checklist.keeperWaitsOn(model.keeperEnabled))
-        RestoreServiceRow(model)
+        SettingsGroup {
+            SetupRows(checklist.recommended, model)
+            if (model.keeperGranted != null) {
+                GroupDivider()
+                KeepNavigationRow(model, checklist.keeperWaitsOn(model.keeperEnabled))
+                if (model.keeperGranted == true) {
+                    GroupDivider()
+                    RestoreServiceRow(model)
+                }
+            }
+        }
         FootNote(
             stringResource(
                 if (model.diagnostics.navigationIntegrationAvailable) {
@@ -70,6 +80,7 @@ private fun KeepNavigationRow(model: AppModel, waitsOn: SetupStep?) {
             checked = model.keeperEnabled,
             tag = TestTags.SWITCH_KEEP_NAVIGATION,
             enabled = !locked,
+            icon = R.drawable.ic_adb,
             onChange = model::switchKeeper,
         )
         return
@@ -78,13 +89,14 @@ private fun KeepNavigationRow(model: AppModel, waitsOn: SetupStep?) {
         title = stringResource(R.string.label_keep_navigation),
         supporting = stringResource(R.string.keep_navigation_grant_body),
         supportingTag = TestTags.KEEP_NAVIGATION_GRANT,
+        icon = R.drawable.ic_adb,
     )
     SelectionContainer {
         Text(
             text = stringResource(R.string.keep_navigation_grant_command, LocalContext.current.packageName),
             style = MaterialTheme.typography.bodySmall,
             fontFamily = FontFamily.Monospace,
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
         )
     }
 }
@@ -98,6 +110,7 @@ private fun RestoreServiceRow(model: AppModel) {
         supporting = stringResource(R.string.restore_service_body),
         checked = model.restoreServiceEnabled,
         tag = TestTags.SWITCH_RESTORE_SERVICE,
+        icon = R.drawable.ic_accessibility,
         onChange = model::switchRestoreService,
     )
 }

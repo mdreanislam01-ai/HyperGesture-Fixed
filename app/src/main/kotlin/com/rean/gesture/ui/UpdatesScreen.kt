@@ -46,39 +46,47 @@ internal fun UpdatesScreen(updates: UpdateViewModel) {
         }
     }
     Column(modifier = Modifier.testTag(TestTags.SCREEN_UPDATES)) {
-        ToggleRow(
-            label = stringResource(R.string.update_switch),
-            checked = state.enabled,
-            tag = TestTags.SWITCH_UPDATE_CHECK,
-            onChange = {
-                updates.setEnabled(it)
-                if (it && state.notify) askIfNeeded()
-            },
-        )
+        SettingsGroup {
+            ToggleRow(
+                label = stringResource(R.string.update_switch),
+                checked = state.enabled,
+                tag = TestTags.SWITCH_UPDATE_CHECK,
+                icon = R.drawable.ic_update,
+                onChange = {
+                    updates.setEnabled(it)
+                    if (it && state.notify) askIfNeeded()
+                },
+            )
+        }
         FootNote(stringResource(R.string.update_switch_body))
         if (!state.enabled) return@Column
-        ToggleRow(
-            label = stringResource(R.string.update_notify_switch),
-            checked = state.notify,
-            tag = TestTags.SWITCH_UPDATE_NOTIFY,
-            onChange = {
-                updates.setNotify(it)
-                if (it) askIfNeeded()
-            },
-        )
+
+        SettingsGroup {
+            ToggleRow(
+                label = stringResource(R.string.update_notify_switch),
+                checked = state.notify,
+                tag = TestTags.SWITCH_UPDATE_NOTIFY,
+                icon = R.drawable.ic_notifications,
+                onChange = {
+                    updates.setNotify(it)
+                    if (it) askIfNeeded()
+                },
+            )
+            GroupDivider()
+            UpdateStatusRow(
+                state = state,
+                onCheckNow = updates::checkNow,
+                onInstall = updates::downloadAndInstall,
+                onAllowInstalls = {
+                    context.startFirst(
+                        Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            "package:${context.packageName}".toUri(),
+                        ),
+                    )
+                },
+            )
+        }
         FootNote(stringResource(R.string.update_notify_switch_body))
-        UpdateStatusRow(
-            state = state,
-            onCheckNow = updates::checkNow,
-            onInstall = updates::downloadAndInstall,
-            onAllowInstalls = {
-                context.startFirst(
-                    Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        "package:${context.packageName}".toUri(),
-                    ),
-                )
-            },
-        )
     }
 }

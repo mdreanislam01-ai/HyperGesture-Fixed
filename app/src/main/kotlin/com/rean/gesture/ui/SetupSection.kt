@@ -21,6 +21,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,12 +60,14 @@ internal fun SetupRows(items: List<SetupItem>, model: AppModel) {
         model.refresh()
     }
     val context = LocalContext.current
-    items.forEach { item ->
+    items.forEachIndexed { index, item ->
+        if (index > 0) GroupDivider()
         when (item.step) {
             SetupStep.RESTRICTED_SETTINGS -> StepRow(
                 item = item,
                 title = R.string.step_restricted,
                 pending = R.string.step_restricted_body,
+                icon = R.drawable.ic_shield_lock,
                 confirmed = model.record.restrictedSettingsConfirmed,
                 onConfirm = { model.setFlag(SetupFlag.RESTRICTED_SETTINGS_CONFIRMED, it) },
                 open = R.string.action_open_app_info to { openAppInfo(context) },
@@ -78,6 +81,7 @@ internal fun SetupRows(items: List<SetupItem>, model: AppModel) {
                     R.string.step_accessibility_body
                 },
                 done = R.string.step_accessibility_done,
+                icon = R.drawable.ic_accessibility,
                 open = (if (model.status == ServiceStatus.STOPPED) R.string.action_fix else R.string.action_turn_on) to
                     { openAccessibility(context) },
             )
@@ -85,6 +89,7 @@ internal fun SetupRows(items: List<SetupItem>, model: AppModel) {
                 item = item,
                 title = R.string.step_battery,
                 pending = R.string.step_battery_body,
+                icon = R.drawable.ic_battery,
                 confirmed = model.record.batteryConfirmed,
                 onConfirm = { model.setFlag(SetupFlag.BATTERY_CONFIRMED, it) },
                 open = R.string.action_open_app_info to { openAppInfo(context) },
@@ -93,6 +98,7 @@ internal fun SetupRows(items: List<SetupItem>, model: AppModel) {
                 item = item,
                 title = R.string.step_autostart,
                 pending = R.string.step_autostart_body,
+                icon = R.drawable.ic_autostart,
                 confirmed = model.record.autostartConfirmed,
                 onConfirm = { model.setFlag(SetupFlag.AUTOSTART_CONFIRMED, it) },
                 open = R.string.action_open_autostart to { openAutostart(context) },
@@ -101,6 +107,7 @@ internal fun SetupRows(items: List<SetupItem>, model: AppModel) {
                 item = item,
                 title = R.string.step_recents_lock,
                 pending = R.string.step_recents_lock_body,
+                icon = R.drawable.ic_lock,
                 confirmed = model.record.recentsLockConfirmed,
                 onConfirm = { model.setFlag(SetupFlag.RECENTS_LOCK_CONFIRMED, it) },
                 tag = TestTags.STEP_RECENTS_LOCK,
@@ -110,6 +117,7 @@ internal fun SetupRows(items: List<SetupItem>, model: AppModel) {
                 title = R.string.step_tile,
                 pending = R.string.step_tile_body,
                 done = R.string.step_tile_done,
+                icon = R.drawable.ic_tile_add,
                 outcome = tileOutcome?.let { tileOutcomeMessage(it) },
                 open = (R.string.action_add_tile to {
                     requestTile(context) { tileOutcome = it }
@@ -120,6 +128,7 @@ internal fun SetupRows(items: List<SetupItem>, model: AppModel) {
                 title = R.string.step_notifications,
                 pending = R.string.step_notifications_body,
                 done = R.string.step_notifications_done,
+                icon = R.drawable.ic_notifications,
                 outcome = stringResource(R.string.notifications_refused)
                     .takeIf { notificationsRefused && item.state != StepState.DONE },
                 open = if (notificationsRefused) {
@@ -137,6 +146,7 @@ internal fun SetupRows(items: List<SetupItem>, model: AppModel) {
                 title = R.string.step_navigation_bar,
                 pending = R.string.step_navigation_bar_body,
                 done = R.string.step_navigation_bar_done,
+                icon = R.drawable.ic_nav_bar,
                 outcome = navigationOutcome?.let { enableOutcomeMessage(it) },
                 open = R.string.action_open_navigation_settings to {
                     navigationOutcome = model.integration.requestEnable()
@@ -153,6 +163,7 @@ private fun StepRow(
     title: Int,
     pending: Int,
     done: Int? = null,
+    @DrawableRes icon: Int? = null,
     confirmed: Boolean = false,
     onConfirm: ((Boolean) -> Unit)? = null,
     outcome: String? = null,
@@ -182,6 +193,7 @@ private fun StepRow(
         title = stringResource(title),
         supporting = listOfNotNull(supporting, outcome).joinToString("\n").ifEmpty { null },
         supportingTag = tag,
+        icon = icon,
         trailing = { StatusChip(stringResource(chip), tone) },
         actions = when {
             actionable && (open != null || onConfirm != null) -> {

@@ -366,4 +366,11 @@
     <string name="about_fixed_developer">HyperGesture Fixed customization</string>
     <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
     <string name="section_theme">Theme</string>
+    <string name="app_tagline">Navigare prin gesturi, corectată</string>
+    <string name="about_developed_by">Dezvoltat de Rean Islam</string>
+    <string name="about_whatsapp_body">Atingeți pentru chat pe WhatsApp</string>
+    <string name="about_call_body">Atingeți pentru a apela</string>
+    <string name="theme_mode_system">Sistem</string>
+    <string name="theme_mode_light">Luminos</string>
+    <string name="theme_mode_dark">Întunecat</string>
 </resources>

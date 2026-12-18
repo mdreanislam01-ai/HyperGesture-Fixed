@@ -22,6 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,100 +44,130 @@ import kotlin.math.roundToInt
 internal fun GestureSettingsScreen(model: AppModel) {
     val configuration = model.configuration
     SectionHeader(stringResource(R.string.gestures_title))
-    CheatSheet(configuration)
+    SettingsGroup {
+        CheatSheet(configuration)
+    }
 
     SectionHeader(stringResource(R.string.section_keyboard))
-    ToggleRow(
-        label = stringResource(R.string.label_bottom_yields_to_keyboard),
-        checked = configuration.bottomYieldsToKeyboard,
-        supporting = stringResource(R.string.label_bottom_yields_to_keyboard_body),
-        tag = TestTags.SWITCH_BOTTOM_YIELDS_TO_KEYBOARD,
-    ) { updated -> model.update { it.copy(bottomYieldsToKeyboard = updated) } }
-    ToggleRow(
-        label = stringResource(R.string.label_sides_yield_to_keyboard),
-        checked = configuration.sidesYieldToKeyboard,
-        supporting = stringResource(R.string.label_sides_yield_to_keyboard_body),
-        tag = TestTags.SWITCH_SIDES_YIELD_TO_KEYBOARD,
-    ) { updated -> model.update { it.copy(sidesYieldToKeyboard = updated) } }
+    SettingsGroup {
+        ToggleRow(
+            label = stringResource(R.string.label_bottom_yields_to_keyboard),
+            checked = configuration.bottomYieldsToKeyboard,
+            supporting = stringResource(R.string.label_bottom_yields_to_keyboard_body),
+            tag = TestTags.SWITCH_BOTTOM_YIELDS_TO_KEYBOARD,
+            icon = R.drawable.ic_keyboard,
+        ) { updated -> model.update { it.copy(bottomYieldsToKeyboard = updated) } }
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.label_sides_yield_to_keyboard),
+            checked = configuration.sidesYieldToKeyboard,
+            supporting = stringResource(R.string.label_sides_yield_to_keyboard_body),
+            tag = TestTags.SWITCH_SIDES_YIELD_TO_KEYBOARD,
+            icon = R.drawable.ic_keyboard,
+        ) { updated -> model.update { it.copy(sidesYieldToKeyboard = updated) } }
+    }
 
     SectionHeader(stringResource(R.string.section_edges))
-    ThresholdSlider(
-        label = stringResource(R.string.label_edge_width),
-        value = configuration.edgeWidthDp,
-        range = SettingsLimits.EDGE_WIDTH_DP,
-        formatter = { stringResource(R.string.value_dp, it) },
-    ) { updated -> model.update { it.copy(edgeWidthDp = updated) } }
-    ToggleRow(
-        label = stringResource(R.string.label_left_edge_back),
-        checked = configuration.leftEdgeBackEnabled,
-    ) { updated -> model.update { it.copy(leftEdgeBackEnabled = updated) } }
-    ToggleRow(
-        label = stringResource(R.string.label_right_edge_back),
-        checked = configuration.rightEdgeBackEnabled,
-    ) { updated -> model.update { it.copy(rightEdgeBackEnabled = updated) } }
-    ToggleRow(
-        label = stringResource(R.string.label_bottom_edge),
-        checked = configuration.bottomGestureEnabled,
-        tag = TestTags.SWITCH_BOTTOM_EDGE,
-    ) { updated -> model.update { it.copy(bottomGestureEnabled = updated) } }
-    ToggleRow(
-        label = stringResource(R.string.label_landscape_confirm),
-        checked = configuration.landscapeConfirmEnabled,
-        supporting = stringResource(R.string.label_landscape_confirm_body),
-        tag = TestTags.SWITCH_LANDSCAPE_CONFIRM,
-    ) { updated -> model.update { it.copy(landscapeConfirmEnabled = updated) } }
-    ToggleRow(
-        label = stringResource(R.string.label_pause_in_landscape),
-        checked = configuration.pauseInLandscape,
-        supporting = stringResource(R.string.label_pause_in_landscape_body),
-        tag = TestTags.SWITCH_PAUSE_IN_LANDSCAPE,
-    ) { updated -> model.update { it.copy(pauseInLandscape = updated) } }
+    SettingsGroup {
+        ThresholdSlider(
+            label = stringResource(R.string.label_edge_width),
+            value = configuration.edgeWidthDp,
+            range = SettingsLimits.EDGE_WIDTH_DP,
+            formatter = { stringResource(R.string.value_dp, it) },
+        ) { updated -> model.update { it.copy(edgeWidthDp = updated) } }
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.label_left_edge_back),
+            checked = configuration.leftEdgeBackEnabled,
+            icon = R.drawable.ic_nav_bar,
+        ) { updated -> model.update { it.copy(leftEdgeBackEnabled = updated) } }
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.label_right_edge_back),
+            checked = configuration.rightEdgeBackEnabled,
+            icon = R.drawable.ic_nav_bar,
+        ) { updated -> model.update { it.copy(rightEdgeBackEnabled = updated) } }
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.label_bottom_edge),
+            checked = configuration.bottomGestureEnabled,
+            tag = TestTags.SWITCH_BOTTOM_EDGE,
+            icon = R.drawable.ic_nav_bar,
+        ) { updated -> model.update { it.copy(bottomGestureEnabled = updated) } }
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.label_landscape_confirm),
+            checked = configuration.landscapeConfirmEnabled,
+            supporting = stringResource(R.string.label_landscape_confirm_body),
+            tag = TestTags.SWITCH_LANDSCAPE_CONFIRM,
+            icon = R.drawable.ic_shield_lock,
+        ) { updated -> model.update { it.copy(landscapeConfirmEnabled = updated) } }
+        GroupDivider()
+        ToggleRow(
+            label = stringResource(R.string.label_pause_in_landscape),
+            checked = configuration.pauseInLandscape,
+            supporting = stringResource(R.string.label_pause_in_landscape_body),
+            tag = TestTags.SWITCH_PAUSE_IN_LANDSCAPE,
+            icon = R.drawable.ic_pause_circle,
+        ) { updated -> model.update { it.copy(pauseInLandscape = updated) } }
+    }
 
     SectionHeader(stringResource(R.string.section_side_position))
-    SidePosition.entries.forEach { position ->
-        ChoiceRow(
-            label = stringResource(sidePositionLabel(position)),
-            selected = configuration.sidePosition == position,
-        ) { model.update { it.copy(sidePosition = position) } }
+    SettingsGroup {
+        SidePosition.entries.forEachIndexed { index, position ->
+            if (index > 0) GroupDivider()
+            ChoiceRow(
+                label = stringResource(sidePositionLabel(position)),
+                selected = configuration.sidePosition == position,
+            ) { model.update { it.copy(sidePosition = position) } }
+        }
     }
 
     SectionHeader(stringResource(R.string.section_distance_and_timing))
-    ThresholdSlider(
-        label = stringResource(R.string.label_side_distance),
-        value = configuration.sideMinimumSwipeDistanceDp,
-        range = SettingsLimits.SIDE_DISTANCE_DP,
-        formatter = { stringResource(R.string.value_dp, it) },
-    ) { updated -> model.update { it.copy(sideMinimumSwipeDistanceDp = updated) } }
-    ThresholdSlider(
-        label = stringResource(R.string.label_bottom_distance),
-        value = configuration.bottomMinimumSwipeDistanceDp,
-        range = SettingsLimits.BOTTOM_DISTANCE_DP,
-        formatter = { stringResource(R.string.value_dp, it) },
-    ) { updated -> model.update { it.copy(bottomMinimumSwipeDistanceDp = updated) } }
-    ThresholdSlider(
-        label = stringResource(R.string.label_recents_hold),
-        value = configuration.recentsHoldMs.toFloat(),
-        range = SettingsLimits.RECENTS_HOLD_MS.toFloatRange(),
-        formatter = { stringResource(R.string.value_ms, it) },
-    ) { updated -> model.update { it.copy(recentsHoldMs = updated.toLong()) } }
-    ThresholdSlider(
-        label = stringResource(R.string.label_maximum_duration),
-        value = configuration.maximumArmDurationMs.toFloat(),
-        range = SettingsLimits.MAX_ARM_DURATION_MS.toFloatRange(),
-        formatter = { stringResource(R.string.value_ms, it) },
-    ) { updated -> model.update { it.copy(maximumArmDurationMs = updated.toLong()) } }
+    SettingsGroup {
+        ThresholdSlider(
+            label = stringResource(R.string.label_side_distance),
+            value = configuration.sideMinimumSwipeDistanceDp,
+            range = SettingsLimits.SIDE_DISTANCE_DP,
+            formatter = { stringResource(R.string.value_dp, it) },
+        ) { updated -> model.update { it.copy(sideMinimumSwipeDistanceDp = updated) } }
+        GroupDivider()
+        ThresholdSlider(
+            label = stringResource(R.string.label_bottom_distance),
+            value = configuration.bottomMinimumSwipeDistanceDp,
+            range = SettingsLimits.BOTTOM_DISTANCE_DP,
+            formatter = { stringResource(R.string.value_dp, it) },
+        ) { updated -> model.update { it.copy(bottomMinimumSwipeDistanceDp = updated) } }
+        GroupDivider()
+        ThresholdSlider(
+            label = stringResource(R.string.label_recents_hold),
+            value = configuration.recentsHoldMs.toFloat(),
+            range = SettingsLimits.RECENTS_HOLD_MS.toFloatRange(),
+            formatter = { stringResource(R.string.value_ms, it) },
+        ) { updated -> model.update { it.copy(recentsHoldMs = updated.toLong()) } }
+        GroupDivider()
+        ThresholdSlider(
+            label = stringResource(R.string.label_maximum_duration),
+            value = configuration.maximumArmDurationMs.toFloat(),
+            range = SettingsLimits.MAX_ARM_DURATION_MS.toFloatRange(),
+            formatter = { stringResource(R.string.value_ms, it) },
+        ) { updated -> model.update { it.copy(maximumArmDurationMs = updated.toLong()) } }
+    }
 
     SectionHeader(stringResource(R.string.section_feedback))
-    ToggleRow(
-        label = stringResource(R.string.label_haptics),
-        checked = configuration.hapticFeedbackEnabled,
-    ) { updated -> model.update { it.copy(hapticFeedbackEnabled = updated) } }
+    SettingsGroup {
+        ToggleRow(
+            label = stringResource(R.string.label_haptics),
+            checked = configuration.hapticFeedbackEnabled,
+            icon = R.drawable.ic_haptics,
+        ) { updated -> model.update { it.copy(hapticFeedbackEnabled = updated) } }
+    }
 
     val resetMessage = stringResource(R.string.snackbar_reset)
     val undo = stringResource(R.string.action_undo)
     TextButton(
         onClick = { model.resetGestureSettings(resetMessage, undo) },
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(stringResource(R.string.action_reset_defaults))
     }
@@ -171,16 +202,21 @@ private fun SettingsBackupSection(model: AppModel) {
         }
     }
     SectionHeader(stringResource(R.string.section_backup))
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(horizontal = 4.dp),
-    ) {
-        TextButton(onClick = { exporter.launch(SettingsBackup.FILE_NAME) }) {
-            Text(stringResource(R.string.action_backup_export))
-        }
-        TextButton(onClick = { importer.launch(arrayOf(SettingsBackup.MIME_TYPE, "application/octet-stream")) }) {
-            Text(stringResource(R.string.action_backup_import))
-        }
+    SettingsGroup {
+        InfoRow(
+            title = stringResource(R.string.section_backup),
+            icon = R.drawable.ic_backup,
+            actions = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { exporter.launch(SettingsBackup.FILE_NAME) }) {
+                        Text(stringResource(R.string.action_backup_export))
+                    }
+                    OutlinedButton(onClick = { importer.launch(arrayOf(SettingsBackup.MIME_TYPE, "application/octet-stream")) }) {
+                        Text(stringResource(R.string.action_backup_import))
+                    }
+                }
+            },
+        )
     }
 }
 
@@ -199,18 +235,22 @@ private fun CheatSheet(configuration: GestureConfiguration) {
         configuration.rightEdgeBackEnabled -> R.string.gesture_back_right_how
         else -> null
     }
-    buildList {
-        back?.let { add(R.string.gesture_back_name to it) }
+    val items = buildList {
+        back?.let { add(Triple(R.string.gesture_back_name, it, R.drawable.ic_nav_bar)) }
         if (configuration.bottomGestureEnabled) {
-            add(R.string.gesture_home_recents_name to R.string.gesture_home_recents_how)
+            add(Triple(R.string.gesture_home_recents_name, R.string.gesture_home_recents_how, R.drawable.ic_nav_bar))
         }
         if (configuration.bottomGestureEnabled && configuration.appSwitchEnabled) {
-            add(R.string.gesture_switch_apps_name to R.string.gesture_switch_apps_how)
+            add(Triple(R.string.gesture_switch_apps_name, R.string.gesture_switch_apps_how, R.drawable.ic_app_switch))
         }
         if (configuration.bottomGestureEnabled && configuration.circleToSearchEnabled) {
-            add(R.string.gesture_circle_to_search_name to R.string.gesture_circle_to_search_how)
+            add(Triple(R.string.gesture_circle_to_search_name, R.string.gesture_circle_to_search_how, R.drawable.ic_search_circle))
         }
-    }.forEach { (name, how) -> InfoRow(title = stringResource(name), supporting = stringResource(how)) }
+    }
+    items.forEachIndexed { index, (name, how, icon) ->
+        if (index > 0) GroupDivider()
+        InfoRow(title = stringResource(name), supporting = stringResource(how), icon = icon)
+    }
 }
 
 @Composable

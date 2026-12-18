@@ -21,11 +21,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.9.3'
-      - name: Restore icon PNGs from base64
-        run: |
-          for f in app/src/main/res/mipmap-*/ic_launcher*.png app/src/main/res/drawable-nodpi/ic_logo.png; do
-            if head -c 8 "$f" | grep -q '^iVBOR'; then base64 -d "$f" > "$f.tmp" && mv "$f.tmp" "$f"; fi
-          done
       - name: Test, lint, and build APKs
         run: gradle --no-daemon lint test assembleDebug assembleRelease
       - name: Prepare APKs
@@ -43,8 +38,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.6.0-fixed
-          name: HyperGesture Fixed v2.6.0-fixed
+          tag_name: v2.7.0-fixed
+          name: HyperGesture Fixed v2.7.0-fixed
           files: |
             HyperGestureFixed.apk
             hypergesture.apk

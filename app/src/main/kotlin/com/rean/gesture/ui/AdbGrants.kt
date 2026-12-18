@@ -81,7 +81,12 @@ internal fun AdbGrants(read: () -> List<GrantState>) {
         onPauseOrDispose {}
     }
     FootNote(stringResource(R.string.adb_grants_intro))
-    grants.forEach { GrantRow(it) }
+    SettingsGroup {
+        grants.forEachIndexed { index, state ->
+            if (index > 0) GroupDivider()
+            GrantRow(state)
+        }
+    }
 }
 
 @Composable
@@ -93,6 +98,7 @@ private fun GrantRow(state: GrantState) {
     InfoRow(
         title = stringResource(state.grant.title),
         supporting = stringResource(state.grant.body),
+        icon = R.drawable.ic_adb,
         trailing = {
             StatusChip(
                 label = stringResource(if (state.granted) R.string.chip_granted else R.string.chip_missing),

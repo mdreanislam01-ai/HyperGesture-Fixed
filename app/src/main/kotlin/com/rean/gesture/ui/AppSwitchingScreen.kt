@@ -28,38 +28,51 @@ import com.rean.gesture.R
 internal fun AppSwitchingScreen(model: AppModel) {
     val context = LocalContext.current
     val configuration = model.configuration
-    ToggleRow(
-        label = stringResource(R.string.label_app_switch),
-        checked = configuration.appSwitchEnabled,
-        tag = TestTags.SWITCH_APP_SWITCH,
-    ) { updated -> model.update { it.copy(appSwitchEnabled = updated) } }
+    SettingsGroup {
+        ToggleRow(
+            label = stringResource(R.string.label_app_switch),
+            checked = configuration.appSwitchEnabled,
+            tag = TestTags.SWITCH_APP_SWITCH,
+            icon = R.drawable.ic_app_switch,
+        ) { updated -> model.update { it.copy(appSwitchEnabled = updated) } }
+    }
     FootNote(stringResource(R.string.section_app_switch_body))
+
     SectionHeader(stringResource(R.string.section_needs))
-    InfoRow(
-        title = stringResource(R.string.label_usage_access),
-        supporting = stringResource(
-            if (model.usageAccess) R.string.label_usage_access_granted else R.string.label_usage_access_missing,
-        ),
-        supportingTag = TestTags.USAGE_ACCESS,
-        trailing = if (model.usageAccess) {
-            null
-        } else {
-            {
-                OutlinedButton(onClick = { openUsageAccess(context) }) {
-                    Text(stringResource(R.string.action_grant_usage_access))
+    SettingsGroup {
+        InfoRow(
+            title = stringResource(R.string.label_usage_access),
+            supporting = stringResource(
+                if (model.usageAccess) R.string.label_usage_access_granted else R.string.label_usage_access_missing,
+            ),
+            supportingTag = TestTags.USAGE_ACCESS,
+            icon = R.drawable.ic_shield_lock,
+            trailing = if (model.usageAccess) {
+                { StatusChip(stringResource(R.string.chip_granted), Tone.GOOD) }
+            } else {
+                {
+                    OutlinedButton(onClick = { openUsageAccess(context) }) {
+                        Text(stringResource(R.string.action_grant_usage_access))
+                    }
                 }
-            }
-        },
-    )
+            },
+        )
+    }
+
     SectionHeader(stringResource(R.string.section_gestures_it_adds))
-    InfoRow(
-        title = stringResource(R.string.gesture_previous_app_name),
-        supporting = stringResource(R.string.gesture_previous_app_how),
-    )
-    InfoRow(
-        title = stringResource(R.string.gesture_next_app_name),
-        supporting = stringResource(R.string.gesture_next_app_how),
-    )
+    SettingsGroup {
+        InfoRow(
+            title = stringResource(R.string.gesture_previous_app_name),
+            supporting = stringResource(R.string.gesture_previous_app_how),
+            icon = R.drawable.ic_app_switch,
+        )
+        GroupDivider()
+        InfoRow(
+            title = stringResource(R.string.gesture_next_app_name),
+            supporting = stringResource(R.string.gesture_next_app_how),
+            icon = R.drawable.ic_app_switch,
+        )
+    }
     LastProblem(model.diagnostics.lastAppSwitchFailure)
 }
 

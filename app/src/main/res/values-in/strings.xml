@@ -358,4 +358,11 @@
     <string name="about_fixed_developer">HyperGesture Fixed customization</string>
     <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
     <string name="section_theme">Theme</string>
+    <string name="app_tagline">Navigasi gestur, diperbaiki</string>
+    <string name="about_developed_by">Dikembangkan oleh Rean Islam</string>
+    <string name="about_whatsapp_body">Ketuk untuk chat di WhatsApp</string>
+    <string name="about_call_body">Ketuk untuk menelepon</string>
+    <string name="theme_mode_system">Sistem</string>
+    <string name="theme_mode_light">Terang</string>
+    <string name="theme_mode_dark">Gelap</string>
 </resources>

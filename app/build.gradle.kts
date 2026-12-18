@@ -36,8 +36,8 @@ android {
         // edge overlays need to be positioned correctly.
         minSdk = 30
         targetSdk = 37
-        versionCode = 10
-        versionName = "2.6.0-fixed"
+        versionCode = 11
+        versionName = "2.7.0-fixed"
     }
 
     // android.keystore and .env are both gitignored. Missing either signs the release with the

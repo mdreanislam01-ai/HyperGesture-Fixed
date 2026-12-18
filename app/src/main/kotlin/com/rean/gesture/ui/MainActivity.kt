@@ -18,6 +18,7 @@
 
 package com.rean.gesture.ui
 
+import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -25,37 +26,52 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rean.gesture.R
@@ -77,16 +93,24 @@ class MainActivity : ComponentActivity() {
         val opening = if (intent.getBooleanExtra(EXTRA_OPEN_UPDATES, false)) Screen.UPDATES else null
         val themePrefs = getSharedPreferences("theme", Context.MODE_PRIVATE)
         setContent {
-            var themeMode by androidx.compose.runtime.remember {
-                androidx.compose.runtime.mutableStateOf(themePrefs.getInt("mode", 0))
-            }
+            var themeMode by rememberSaveable { mutableIntStateOf(themePrefs.getInt("mode", 0)) }
             val dark = when (themeMode) {
                 1 -> false
                 2 -> true
-                else -> androidx.compose.foundation.isSystemInDarkTheme()
+                else -> isSystemInDarkTheme()
+            }
+            val view = LocalView.current
+            if (!view.isInEditMode) {
+                SideEffect {
+                    val window = (view.context as? Activity)?.window ?: return@SideEffect
+                    WindowCompat.getInsetsController(window, view).apply {
+                        isAppearanceLightStatusBars = !dark
+                        isAppearanceLightNavigationBars = !dark
+                    }
+                }
             }
             HyperGestureTheme(darkTheme = dark) {
-                HyperGestureApp(opening) {
+                HyperGestureApp(opening = opening, themeMode = themeMode, dark = dark) {
                     themeMode = (themeMode + 1) % 3
                     themePrefs.edit().putInt("mode", themeMode).apply()
                 }
@@ -115,7 +139,12 @@ internal enum class Screen(@param:StringRes val title: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HyperGestureApp(opening: Screen?, onTheme: () -> Unit = {}) {
+private fun HyperGestureApp(
+    opening: Screen?,
+    themeMode: Int = 0,
+    dark: Boolean = false,
+    onTheme: () -> Unit = {},
+) {
     val model = rememberAppModel()
     // Held here rather than in Updates. The daily check runs on app open and home reads its result.
     val updates: UpdateViewModel = viewModel()
@@ -136,20 +165,49 @@ private fun HyperGestureApp(opening: Screen?, onTheme: () -> Unit = {}) {
             TopAppBar(
                 title = {
                     if (screen == Screen.HOME) {
-                        androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            androidx.compose.material3.Icon(
-                                painter = androidx.compose.ui.res.painterResource(com.rean.gesture.R.drawable.ic_logo),
-                                contentDescription = null,
-                                tint = androidx.compose.ui.graphics.Color.Unspecified,
-                                modifier = Modifier.size(40.dp).background(androidx.compose.ui.graphics.Color.White, androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(3.dp),
-                            )
-                            androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp))
-                            androidx.compose.foundation.layout.Column {
-                                Text(stringResource(screen.title), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-                                Text("Gesture navigation, fixed", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (dark) Color(0xFFF3F6FB) else Color.White,
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                                ),
+                                shadowElevation = 2.dp,
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.ic_logo),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize().padding(6.dp),
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = stringResource(screen.title),
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = stringResource(R.string.app_tagline),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
                         }
-                    } else Text(stringResource(screen.title))
+                    } else {
+                        Text(
+                            text = stringResource(screen.title),
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -158,7 +216,9 @@ private fun HyperGestureApp(opening: Screen?, onTheme: () -> Unit = {}) {
                 actions = {
                     if (screen == Screen.HOME) {
                         LanguageButton()
-                        OverflowMenu(onTheme = onTheme) { target -> stack = stack.opening(target) }
+                        OverflowMenu(themeMode = themeMode, onTheme = onTheme) { target ->
+                            stack = stack.opening(target)
+                        }
                     }
                 },
                 navigationIcon = {
@@ -182,7 +242,7 @@ private fun HyperGestureApp(opening: Screen?, onTheme: () -> Unit = {}) {
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = 16.dp),
+                    .padding(bottom = 24.dp),
             ) {
                 when (screen) {
                     Screen.HOME -> HomeScreen(model, updates) { stack = stack.opening(it) }

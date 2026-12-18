@@ -17,27 +17,34 @@
 
 package com.rean.gesture.ui
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -53,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -79,8 +87,57 @@ internal fun SectionHeader(text: String, modifier: Modifier = Modifier) {
         fontWeight = FontWeight.SemiBold,
         modifier = modifier
             .semantics { heading() }
-            .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp),
     )
+}
+
+@Composable
+internal fun SettingsGroup(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+        tonalElevation = 1.dp,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), content = content)
+    }
+}
+
+@Composable
+internal fun GroupDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        thickness = 0.5.dp,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+    )
+}
+
+@Composable
+internal fun RowIconBadge(
+    @DrawableRes icon: Int,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.primary,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+) {
+    Box(
+        modifier = modifier
+            .size(38.dp)
+            .background(containerColor, RoundedCornerShape(11.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(20.dp),
+        )
+    }
 }
 
 @Composable
@@ -89,7 +146,7 @@ internal fun FootNote(text: String, modifier: Modifier = Modifier) {
         text = text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = modifier.padding(horizontal = 20.dp, vertical = 8.dp),
     )
 }
 
@@ -102,9 +159,11 @@ internal fun StatusChip(label: String, tone: Tone, modifier: Modifier = Modifier
     Text(
         text = label,
         style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
         color = foreground,
         modifier = modifier
             .background(background, RoundedCornerShape(50))
+            .border(0.5.dp, foreground.copy(alpha = 0.2f), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }
@@ -137,10 +196,12 @@ internal fun ToggleRow(
     supporting: String? = null,
     tag: String? = null,
     enabled: Boolean = true,
+    @DrawableRes icon: Int? = null,
     onChange: (Boolean) -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(label) },
+        leadingContent = icon?.let { { RowIconBadge(it) } },
+        headlineContent = { Text(label, fontWeight = FontWeight.Medium) },
         supportingContent = supporting?.let { { SupportingText(it) } },
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
         colors = transparentItem,
@@ -153,7 +214,7 @@ internal fun ToggleRow(
 @Composable
 internal fun ChoiceRow(label: String, selected: Boolean, onChoose: () -> Unit) {
     ListItem(
-        headlineContent = { Text(label) },
+        headlineContent = { Text(label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal) },
         leadingContent = { RadioButton(selected = selected, onClick = null) },
         colors = transparentItem,
         modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onChoose),
@@ -168,12 +229,14 @@ internal fun SplitSwitchRow(
     checked: Boolean,
     rowTag: String,
     switchTag: String,
+    @DrawableRes icon: Int? = null,
     onOpen: () -> Unit,
     onChange: (Boolean) -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         ListItem(
-            headlineContent = { Text(title) },
+            leadingContent = icon?.let { { RowIconBadge(it) } },
+            headlineContent = { Text(title, fontWeight = FontWeight.Medium) },
             supportingContent = { SupportingText(supporting) },
             colors = transparentItem,
             modifier = Modifier
@@ -181,7 +244,10 @@ internal fun SplitSwitchRow(
                 .testTag(rowTag)
                 .clickable(onClick = onOpen),
         )
-        VerticalDivider(modifier = Modifier.height(32.dp))
+        VerticalDivider(
+            modifier = Modifier.height(32.dp),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+        )
         Switch(
             checked = checked,
             onCheckedChange = onChange,
@@ -198,15 +264,21 @@ internal fun NavigationRow(
     title: String,
     supporting: String? = null,
     tag: String? = null,
+    @DrawableRes icon: Int? = null,
     leading: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    val resolvedLeading: (@Composable () -> Unit)? = leading ?: icon?.let { { RowIconBadge(it) } }
     ListItem(
-        leadingContent = leading,
-        headlineContent = { Text(title) },
+        leadingContent = resolvedLeading,
+        headlineContent = { Text(title, fontWeight = FontWeight.Medium) },
         supportingContent = supporting?.let { { SupportingText(it) } },
         trailingContent = {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         },
         colors = transparentItem,
         modifier = Modifier
@@ -221,6 +293,7 @@ internal fun InfoRow(
     title: String,
     supporting: String? = null,
     supportingTag: String? = null,
+    @DrawableRes icon: Int? = null,
     trailing: (@Composable () -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
 ) {
@@ -228,7 +301,8 @@ internal fun InfoRow(
     val stacked = trailing != null && LocalDensity.current.fontScale >= STACKED_FONT_SCALE
     val under = trailing.takeIf { stacked }
     ListItem(
-        headlineContent = { Text(title) },
+        leadingContent = icon?.let { { RowIconBadge(it) } },
+        headlineContent = { Text(title, fontWeight = FontWeight.Medium) },
         supportingContent = if (supporting == null && actions == null && under == null) {
             null
         } else {
@@ -241,7 +315,7 @@ internal fun InfoRow(
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             itemVerticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(top = 4.dp),
+                            modifier = Modifier.padding(top = 6.dp),
                         ) { it() }
                     }
                 }
@@ -256,9 +330,15 @@ private const val STACKED_FONT_SCALE = 1.5f
 
 /** Label and value stacked once a large font leaves no room beside each other. */
 @Composable
-internal fun ValueRow(label: String, value: String, valueTag: String? = null) {
+internal fun ValueRow(
+    label: String,
+    value: String,
+    valueTag: String? = null,
+    @DrawableRes icon: Int? = null,
+) {
     ListItem(
-        headlineContent = { Text(label) },
+        leadingContent = icon?.let { { RowIconBadge(it) } },
+        headlineContent = { Text(label, fontWeight = FontWeight.Medium) },
         supportingContent = {
             Text(
                 text = value,
@@ -286,20 +366,27 @@ internal fun ThresholdSlider(
     LaunchedEffect(value) { if (!dragging) local = value }
     val shown = formatter(local.roundToInt())
 
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Row(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .weight(1f)
                     .padding(end = 12.dp),
             )
             Text(
                 text = shown,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
             )
         }
         Slider(
@@ -323,8 +410,11 @@ internal fun ThresholdSlider(
 
 @Composable
 internal fun LastProblem(failure: String?) {
-    ValueRow(
-        label = stringResource(R.string.label_last_problem),
-        value = failure ?: stringResource(R.string.diag_none),
-    )
+    SettingsGroup {
+        ValueRow(
+            label = stringResource(R.string.label_last_problem),
+            value = failure ?: stringResource(R.string.diag_none),
+            icon = R.drawable.ic_help,
+        )
+    }
 }

@@ -83,7 +83,8 @@ class HyperOSNavigationIntegration(
         for (candidate in candidates) {
             try {
                 context.startActivity(candidate.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                return EnableRequestOutcome.LaunchedSettings(NAVIGATION_MODE_SETTINGS_ACTION)
+                val target = candidate.action ?: candidate.component?.className ?: NAVIGATION_MODE_SETTINGS_ACTION
+                return EnableRequestOutcome.LaunchedSettings(target)
             } catch (e: ActivityNotFoundException) {
                 Log.w(TAG, "Navigation candidate not found: $candidate", e)
             } catch (e: SecurityException) {
