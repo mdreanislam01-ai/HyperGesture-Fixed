@@ -55,7 +55,15 @@ internal fun AboutScreen(model: AppModel) {
         supporting = stringResource(R.string.credit_cts_body),
     )
     InfoRow(
-        title = stringResource(R.string.about_fixed_developer),
+        title = "Developed by Rean Islam",
         supporting = stringResource(R.string.about_fixed_developer_body),
     )
+    NavigationRow(
+        title = "WhatsApp: +8801411109007",
+        supporting = "Tap to chat on WhatsApp",
+    ) { context.startFirst(Intent(Intent.ACTION_VIEW, "https://wa.me/8801411109007".toUri())) }
+    NavigationRow(
+        title = "Call: 09649997742",
+        supporting = "Tap to call",
+    ) { context.startFirst(Intent(Intent.ACTION_DIAL, "tel:09649997742".toUri())) }
 }

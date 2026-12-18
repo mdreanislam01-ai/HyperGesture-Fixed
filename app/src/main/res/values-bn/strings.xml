@@ -22,7 +22,7 @@
     <string name="app_name">HyperGesture Fixed</string>
     <string name="label_more_options">আরও বিকল্প</string>
     <string name="about_fixed_developer">HyperGesture Fixed কাস্টমাইজেশন</string>
-    <string name="about_fixed_developer_body">ইন্টারফেস, package পরিচয়, নিজস্ব ব্র্যান্ডিং ও release integration: MD REAN ISLAM।</string>
+    <string name="about_fixed_developer_body">ইন্টারফেস, ব্র্যান্ডিং ও রিলিজ — Rean Islam। সাহায্যের জন্য WhatsApp বা কল করুন।</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">স্ক্রিনের প্রান্ত থেকে সোয়াইপ শনাক্ত করে এবং ব্যাক, হোম ও সাম্প্রতিক কার্য সম্পন্ন করে। এই সেবা শুধুমাত্র নেভিগেশনের জন্য, এবং এটি স্ক্রিনের বিষয়বস্তু বা কীস্ট্রোক পড়ে না বা আপনার ডিভাইস থেকে কোনো কিছু পাঠায় না। অ্যাপটি নিজে GitHub-এ যোগাযোগ করে শুধুমাত্র যখন আপনি এর আপডেট চেক চালু করবেন।</string>

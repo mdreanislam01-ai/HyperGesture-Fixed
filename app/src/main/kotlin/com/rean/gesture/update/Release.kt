@@ -69,7 +69,7 @@ internal data class Release(
 
 internal object ReleaseParser {
 
-    const val APK_NAME = "hypergesture.apk"
+    const val APK_NAME = "HyperGestureFixed.apk"
 
     class MalformedRelease(override val message: String, cause: Throwable? = null) :
         Exception(message, cause)

@@ -22,7 +22,7 @@
     <string name="app_name">HyperGesture Fixed</string>
     <string name="label_more_options">More options</string>
     <string name="about_fixed_developer">HyperGesture Fixed customization</string>
-    <string name="about_fixed_developer_body">Interface, package identity, original branding and release integration by MD REAN ISLAM.</string>
+    <string name="about_fixed_developer_body">Interface, branding and release by Rean Islam. Contact on WhatsApp or call for support.</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Recognises swipes from the screen edges and performs Back, Home and Recents. The service is for navigation alone, and it doesn\'t read screen content or keystrokes or send anything off your device. The app itself contacts GitHub only if you turn on its update check.</string>
