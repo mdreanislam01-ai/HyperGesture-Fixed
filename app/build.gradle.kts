@@ -98,7 +98,21 @@ android {
         // Robolectric renders Compose against the merged resources and manifest.
         unitTests.isIncludeAndroidResources = true
         // Robolectric reaches FileDescriptor internals through SharedSecrets, which JDK 21 seals.
-        unitTests.all { it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED") }
+        unitTests.all {
+            it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
+            it.testLogging { showStandardStreams = true }
+            it.addTestListener(object : org.gradle.api.tasks.testing.TestListener {
+                override fun beforeSuite(suite: org.gradle.api.tasks.testing.TestDescriptor) {}
+                override fun afterSuite(suite: org.gradle.api.tasks.testing.TestDescriptor, result: org.gradle.api.tasks.testing.TestResult) {}
+                override fun beforeTest(test: org.gradle.api.tasks.testing.TestDescriptor) {}
+                override fun afterTest(test: org.gradle.api.tasks.testing.TestDescriptor, result: org.gradle.api.tasks.testing.TestResult) {
+                    if (result.resultType == org.gradle.api.tasks.testing.TestResult.ResultType.FAILURE) {
+                        val msg = (result.exception?.message ?: "").replace("\n", " ").take(300)
+                        println("::error title=FAILED TEST::${test.className} :: ${test.name} :: $msg")
+                    }
+                }
+            })
+        }
     }
 }
 
