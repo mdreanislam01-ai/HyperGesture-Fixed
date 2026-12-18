@@ -25,6 +25,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -140,7 +141,7 @@ private fun HyperGestureApp(opening: Screen?, onTheme: () -> Unit = {}) {
                                 painter = androidx.compose.ui.res.painterResource(com.rean.gesture.R.drawable.ic_logo),
                                 contentDescription = null,
                                 tint = androidx.compose.ui.graphics.Color.Unspecified,
-                                modifier = Modifier.size(40.dp).androidx.compose.foundation.background(androidx.compose.ui.graphics.Color.White, androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(3.dp),
+                                modifier = Modifier.size(40.dp).background(androidx.compose.ui.graphics.Color.White, androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(3.dp),
                             )
                             androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp))
                             androidx.compose.foundation.layout.Column {
