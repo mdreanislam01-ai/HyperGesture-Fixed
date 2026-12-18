@@ -66,19 +66,31 @@ class HyperOSNavigationIntegration(
     override fun requestEnable(): EnableRequestOutcome {
         if (!isSupported()) return EnableRequestOutcome.Unsupported
 
-        val intent = Intent(NAVIGATION_MODE_SETTINGS_ACTION)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-        return try {
-            context.startActivity(intent)
-            EnableRequestOutcome.LaunchedSettings(NAVIGATION_MODE_SETTINGS_ACTION)
-        } catch (e: ActivityNotFoundException) {
-            Log.w(TAG, "Navigation mode settings activity not found", e)
-            EnableRequestOutcome.Failed("This HyperOS build has no navigation-mode settings screen.")
-        } catch (e: SecurityException) {
-            Log.w(TAG, "Navigation mode settings activity refused the launch", e)
-            EnableRequestOutcome.Failed("HyperOS refused to open the navigation-mode screen.")
+        // Open exactly the HyperOS "Navigation mode" page (Gesture navigation /
+        // 3-button navigation / Circle to Search). Never fall back to Display.
+        val candidates = listOf(
+            Intent(NAVIGATION_MODE_SETTINGS_ACTION),
+            Intent().setClassName(
+                "com.android.settings",
+                "com.android.settings.Settings\$FullScreenDisplaySettingsActivity",
+            ),
+            Intent().setClassName(
+                "com.android.settings",
+                "com.android.settings.Settings\$SystemNavigationSettingsActivity",
+            ),
+            Intent("android.settings.NAVIGATION_SETTINGS"),
+        )
+        for (candidate in candidates) {
+            try {
+                context.startActivity(candidate.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return EnableRequestOutcome.LaunchedSettings(NAVIGATION_MODE_SETTINGS_ACTION)
+            } catch (e: ActivityNotFoundException) {
+                Log.w(TAG, "Navigation candidate not found: $candidate", e)
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Navigation candidate refused: $candidate", e)
+            }
         }
+        return EnableRequestOutcome.Failed("This HyperOS build has no navigation-mode settings screen.")
     }
 
     companion object {
